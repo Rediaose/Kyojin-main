@@ -12,18 +12,21 @@ namespace Modules
         public List<Module> PossibleModules;
         public SubQuadCube SubQuadCube;
         public GameObject module;
+        public Grid grid;
 
         public Material material;
 
         // public bool shouldCollapse;
         public int selectedIndex = 0;
         public Module SelectedModule = null;
+        public bool shouldReset = false;
 
         private void Awake()
         {
             module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             module.transform.SetParent(transform);
             module.transform.localPosition = Vector3.zero;
+            grid=GetComponent()
         }
 
         public void OnSelected()
@@ -40,21 +43,20 @@ namespace Modules
         public void Initialize(SubQuadCube subQuadCube, Material material)
         {
             SubQuadCube = subQuadCube;
-            PossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit).ToList();
+            ReSetPossibleModules();
             this.material = material;
             // shouldCollapse = true;
         }
 
         public void ReSetPossibleModules()
         {
-            this.PossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit).ToList();
-            if (this.PossibleModules.Count <= 0)
+            PossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit);
+            if (PossibleModules.Count <= 0)
             {
                 throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
             }
 
-            // shouldCollapse = true;
-            selectedIndex = 0;
+            shouldReset = true;
         }
 
         public void UpdateModule(Module module)

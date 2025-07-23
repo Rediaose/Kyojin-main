@@ -23,6 +23,8 @@ namespace GridGen
         public readonly List<Edge> Edges = new List<Edge>();
         public readonly List<Quad> Quads = new List<Quad>();
         public readonly List<SubQuad> SubQuads = new List<SubQuad>();
+        
+        public List<Slot> slots = new List<Slot>();
 
         public Grid(int radius, int height, float cellSize, float cellHeight, int relaxTimes)
         {

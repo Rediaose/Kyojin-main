@@ -149,7 +149,7 @@ namespace GridGen
                     Slot.name = Convert.ToString(Bit, 2).PadLeft(8, '0') + "_" + subQuads.IndexOf(this.SubQuad) + "_" +
                                 Slot.SubQuadCube.Y;
 
-                    WaveFunctionCollapse.NeedResetSlots.AddFirst(Slot);
+                    WaveFunctionCollapse.resetSlots.AddFirst(Slot);
                     //先暂时关闭在这里更新的逻辑，更新的逻辑放到波函数坍缩完之后再更新确切的模块
                     // Slot.UpdateModule(Slot.PossibleModules[0]);
                 }
@@ -166,11 +166,16 @@ namespace GridGen
                     Slot.name = Convert.ToString(Bit, 2).PadLeft(8, '0') + "_" + subQuads.IndexOf(this.SubQuad) + "_" +
                                 Slot.SubQuadCube.Y;
                     Slot.ReSetPossibleModules();
-                    WaveFunctionCollapse.NeedResetSlots.AddFirst(Slot);
+                    WaveFunctionCollapse.resetSlots.AddFirst(Slot);
                     //同样也现在这里关闭更新的逻辑
                     // Slot.UpdateModule(Slot.PossibleModules[0]);
                 }
             }
+        }
+
+        public bool IsActive()
+        {
+            return Bit != 0 && Bit != 255;
         }
     }
 }
