@@ -155,6 +155,11 @@ namespace WFC
             return true;
         }
 
+        private void Propagate()
+        {
+            
+        }
+
         private void UpdateModule()
         {
             foreach (var slot in InvolvedSlots)
