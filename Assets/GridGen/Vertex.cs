@@ -11,9 +11,9 @@ namespace GridGen
         public Vector3 CurrPlanePosition;
         public Vector3 Offset = Vector3.zero;
         public int Index;
-        public List<VertexY> VertexYs = new List<VertexY>();
-        public HashSet<SubQuad> SubQuads = new HashSet<SubQuad>();
-        public List<SubQuad> SortedSubQuads = new List<SubQuad>();
+        public List<VertexY> VertexYs = new();
+        public HashSet<SubQuad> SubQuads = new();
+        public List<SubQuad> SortedSubQuads = new();
 
         public void Relax()
         {
@@ -38,36 +38,36 @@ namespace GridGen
 //生成对应的六边形坐标的工具类
     public class CubeCoord
     {
-        public readonly float Q, R, S;
+        private readonly float Q, R, S;
         public readonly Vector3 PlanePosition;
 
-        public CubeCoord(float q, float r, float s)
+        private CubeCoord(float q, float r, float s)
         {
-            this.Q = q;
-            this.R = r;
-            this.S = s;
-            this.PlanePosition = GetPlanePosition();
+            Q = q;
+            R = r;
+            S = s;
+            PlanePosition = GetPlanePosition();
         }
 
         //将六边形坐标转换为世界坐标，这个任务可能很复杂 暂时放到这个类里实现简单的版本
-        public Vector3 GetPlanePosition()
+        private Vector3 GetPlanePosition()
         {
             //假设六边形的高度为2（而不是边长） 其中心点所在的位置;
             return new Vector3(Q * Mathf.Sqrt(3) / 2, 0, -R - Q / 2) * Grid.CellSize;
         }
 
         //考虑一个平着放着的六边形，从正下开始，顺时针编号直到右下
-        public static CubeCoord[] Directions = new CubeCoord[]
+        private static readonly CubeCoord[] Directions =
         {
-            new CubeCoord(0, 1, -1), // 正下
-            new CubeCoord(-1, 1, 0), // 左下
-            new CubeCoord(-1, 0, 1), // 左上
-            new CubeCoord(0, -1, 1), // 正上
-            new CubeCoord(1, -1, 0), // 右上
-            new CubeCoord(1, 0, -1) // 右下
+            new(0, 1, -1), // 正下
+            new(-1, 1, 0), // 左下
+            new(-1, 0, 1), // 左上
+            new(0, -1, 1), // 正上
+            new(1, -1, 0), // 右上
+            new(1, 0, -1) // 右下
         };
 
-        public static CubeCoord Direction(int directionIdx)
+        private static CubeCoord Direction(int directionIdx)
         {
             return CubeCoord.Directions[directionIdx];
         }
@@ -82,13 +82,13 @@ namespace GridGen
             return new CubeCoord(k * a.Q, k * a.R, k * a.S);
         }
 
-        public CubeCoord Neighbor(int directionIdx)
+        private CubeCoord Neighbor(int directionIdx)
         {
             return this + CubeCoord.Direction(directionIdx);
         }
 
         //生成对应半径的圆环 其坐标是相对于原点的偏移
-        public static List<CubeCoord> CubeCoordRing(int radius)
+        private static List<CubeCoord> CubeCoordRing(int radius)
         {
             List<CubeCoord> coords = new List<CubeCoord>();
             if (radius == 0)
@@ -127,10 +127,10 @@ namespace GridGen
 //将六边形坐标工具类包装成一个顶点类
     public class VertexHex : Vertex
     {
-        public VertexHex(CubeCoord cubeCoord)
+        private VertexHex(CubeCoord cubeCoord)
         {
-            this.CubeCoord = cubeCoord;
-            this.CurrPlanePosition = cubeCoord.PlanePosition;
+            CubeCoord = cubeCoord;
+            CurrPlanePosition = cubeCoord.PlanePosition;
         }
 
         public static List<VertexHex> Hex()
@@ -155,8 +155,8 @@ namespace GridGen
     {
         public VertexMid(Edge edge)
         {
-            this.CubeCoord = CalculateMidPointCubeCoord(edge);
-            CurrPlanePosition = this.CubeCoord.PlanePosition;
+            CubeCoord = CalculateMidPointCubeCoord(edge);
+            CurrPlanePosition = CubeCoord.PlanePosition;
         }
 
         // 计算Edge中点的CubeCoord
@@ -177,8 +177,8 @@ namespace GridGen
     {
         public VertexTriangleCenter(Triangle triangle)
         {
-            this.CubeCoord = CalculateTriangleCenter(triangle);
-            CurrPlanePosition = this.CubeCoord.PlanePosition;
+            CubeCoord = CalculateTriangleCenter(triangle);
+            CurrPlanePosition = CubeCoord.PlanePosition;
         }
 
         // 计算三角形中心的CubeCoord
@@ -193,8 +193,8 @@ namespace GridGen
     {
         public VertexQuadCenter(Quad quad)
         {
-            this.CubeCoord = CalculateQuadCenter(quad);
-            CurrPlanePosition = this.CubeCoord.PlanePosition;
+            CubeCoord = CalculateQuadCenter(quad);
+            CurrPlanePosition = CubeCoord.PlanePosition;
         }
 
         // 计算四边形中心的CubeCoord
@@ -210,17 +210,17 @@ namespace GridGen
     {
         public readonly Vertex Vertex;
         public readonly int Y;
-        public readonly string name;
+        public readonly string Name;
         public readonly Vector3 WorldPosition;
-        public List<SubQuadCube> SubQuadCubes = new List<SubQuadCube>();
+        public readonly List<SubQuadCube> SubQuadCubes = new();
         public bool IsActive;
 
         public VertexY(Vertex vertex, int y)
         {
-            this.Vertex = vertex;
-            this.Y = y;
-            name = "VertexY_" + Vertex.Index + "_" + Y;
-            this.WorldPosition = vertex.CurrPlanePosition + Vector3.up * y * Grid.CellHeight;
+            Vertex = vertex;
+            Y = y;
+            Name = "VertexY_" + Vertex.Index + "_" + Y;
+            WorldPosition = vertex.CurrPlanePosition + Vector3.up * y * Grid.CellHeight;
         }
 
         public void FlipActive()
@@ -285,7 +285,7 @@ namespace GridGen
 
                 for (int j = 0; j < meshVertices.Count; j++)
                 {
-                    meshVertices[j] -= this.WorldPosition;
+                    meshVertices[j] -= WorldPosition;
                     meshVertices[j] += Vector3.up * Grid.CellHeight * Y;
                 }
 
@@ -326,10 +326,10 @@ namespace GridGen
                     {
                         var vertexBefore = subQuadCube.VertexYs[(i + 3) % 4];
                         var vertexAfter = subQuadCube.VertexYs[(i + 1) % 4];
-                        meshVertices.Add(this.WorldPosition);
-                        meshVertices.Add((this.WorldPosition + vertexAfter.WorldPosition) / 2);
-                        meshVertices.Add(subQuadCube.CenterPosition + Vector3.up * Grid.CellHeight * 0.5f);
-                        meshVertices.Add((this.WorldPosition + vertexBefore.WorldPosition) / 2);
+                        meshVertices.Add(WorldPosition);
+                        meshVertices.Add((WorldPosition + vertexAfter.WorldPosition) / 2);
+                        meshVertices.Add(subQuadCube.CenterPosition + Vector3.up * (Grid.CellHeight * 0.5f));
+                        meshVertices.Add((WorldPosition + vertexBefore.WorldPosition) / 2);
                     }
                 }
             }
@@ -337,7 +337,7 @@ namespace GridGen
             //对生成的mesh做局部坐标的变换
             for (int i = 0; i < meshVertices.Count; i++)
             {
-                meshVertices[i] -= this.WorldPosition;
+                meshVertices[i] -= WorldPosition;
             }
 
             for (int i = 0; i < meshVertices.Count; i += 4)

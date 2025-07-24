@@ -6,7 +6,7 @@ namespace ColliderSys
 {
     public class GroundCollider : MonoBehaviour
     {
-        public void CreateGroundCollider(Grid grid)
+        public void CreateGroundCollider(Grid grid, Material material)
         {
             foreach (var subQuad in grid.SubQuads)
             {
@@ -28,12 +28,14 @@ namespace ColliderSys
                     triangles = triangles
                 };
                 var groundColliderQuad = new GameObject("GroundQuadCollider" + grid.SubQuads.IndexOf(subQuad),
-                    typeof(MeshCollider), typeof(GroundColliderQuad));
+                    typeof(MeshCollider), typeof(GroundColliderQuad), typeof(MeshFilter), typeof(MeshRenderer));
                 groundColliderQuad.transform.SetParent(transform);
                 groundColliderQuad.transform.localPosition += Vector3.up * 0.5f * Grid.CellHeight;
                 groundColliderQuad.GetComponent<MeshCollider>().sharedMesh = mesh;
+                groundColliderQuad.GetComponent<MeshFilter>().mesh = mesh;
                 groundColliderQuad.GetComponent<GroundColliderQuad>().SubQuad = subQuad;
                 groundColliderQuad.layer = LayerMask.NameToLayer("GroundCollider");
+                groundColliderQuad.GetComponent<MeshRenderer>().material = material;
             }
         }
     }

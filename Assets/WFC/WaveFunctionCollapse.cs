@@ -15,7 +15,8 @@ namespace WFC
         private GridGenerator gridGenerator;
         private ModuleLibrary moduleLibrary;
 
-        public static List<Slot> resetSlots = new List<Slot>();
+        public Queue<Slot> resetSlots = new();
+        public HashSet<Slot> InvolvedSlots = new();
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();
@@ -38,23 +39,17 @@ namespace WFC
 
         private void Reset()
         {
-            Debug.Log(resetSlots.Count);
             while (resetSlots.Count > 0)
             {
-                Slot slot = resetSlots[0];
-                resetSlots.RemoveAt(0);
-                if (!needCollapseSlots.Contains(slot))
-                {
-                    needCollapseSlots.Add(slot);
-                }
+                Slot slot = resetSlots.Dequeue();
+                InvolvedSlots.Add(slot);
 
                 var neighborCubes = slot.SubQuadCube.NeighborCubes;
                 foreach (var neighborCube in neighborCubes)
                 {
-                    if (neighborCube != null && neighborCube.IsActive() && neighborCube.Slot.shouldReset)
+                    if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot))
                     {
                         neighborCube.Slot.ReSetPossibleModules();
-                        Debug.Log("重置");
                     }
                 }
             }
@@ -62,6 +57,7 @@ namespace WFC
 
         private void CollapseAndPropagate()
         {
+            needCollapseSlots = InvolvedSlots.ToList();
             while (needCollapseSlots.Count > 0)
             {
                 var collapsingSlot = GetCollapsingSlot();
@@ -92,8 +88,6 @@ namespace WFC
             needCollapseSlots.Remove(collapsingSlot);
             if (!collapsingSlot) return;
             collapsingSlot.Collapse();
-            Debug.Log(collapsingSlot.name + "坍缩为 " + collapsingSlot.realPossibleIndices[0]);
-            
         }
 
         private void Constrain(Slot neighborSlot, HashSet<String> possibleSockets, int dirNgb2Curr)
@@ -107,7 +101,7 @@ namespace WFC
             });
             if (neighborSlot.realPossibleIndices.Count == 0)
             {
-                Debug.LogError("邻居Slot " + neighborSlot.name +"约束前有"+countBefore+ "种可能性，约束后可能性被约束到0了，将保留默认的0下标模块");
+                Debug.LogError("邻居Slot " + neighborSlot.name + "约束前有" + countBefore + "种可能性，约束后可能性被约束到0了，将保留默认的0下标模块");
                 neighborSlot.realPossibleIndices.Add(0);
             }
 
@@ -138,10 +132,11 @@ namespace WFC
 
         private void UpdateModule()
         {
-            foreach (var slot in GridGenerator.slots)
+            foreach (var slot in InvolvedSlots)
             {
                 slot.UpdateModule(slot.ALLPossibleModules[slot.realPossibleIndices[0]]);
             }
+            InvolvedSlots.Clear();
         }
     }
 }

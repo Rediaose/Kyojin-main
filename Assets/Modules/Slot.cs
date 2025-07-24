@@ -15,51 +15,37 @@ namespace Modules
         public List<int> realPossibleIndices;
         private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
         public SubQuadCube SubQuadCube;
-        public GameObject module;
+        private GameObject _module;
+        private GridGenerator _gridGen;
+        private string _baseName;
+        private WaveFunctionCollapse _waveFunctionCollapse;
 
         public Material material;
 
-        // public bool shouldCollapse;
-        public bool shouldReset = false;
-
         private void Awake()
         {
-            module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
-            module.transform.SetParent(transform);
-            module.transform.localPosition = Vector3.zero;
-            GridGenerator.slots.Add(this);
+            _module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            _module.transform.SetParent(transform);
+            _module.transform.localPosition = Vector3.zero;
+            _gridGen = FindAnyObjectByType<GridGenerator>();
+            transform.SetParent(_gridGen.transform);
+            _waveFunctionCollapse = GetComponentInParent<WorldMaster>().waveFunctionCollapse;
+            GridGenerator.Slots.Add(this);
         }
-
-        public void OnSelected()
-        {
-            Debug.Log("Selected");
-        }
-
-        private void OnDestroy()
-        {
-            GridGenerator.slots.Remove(this);
-            if (WaveFunctionCollapse.resetSlots.Contains(this))
-            {
-                WaveFunctionCollapse.resetSlots.Remove(this);
-            }
-        }
-
-        // private void OnDrawGizmos()
-        // {
-        //     Gizmos.color = Color.red;
-        //     Gizmos.DrawSphere(SubQuadCube.VertexYs[0].WorldPosition, 0.1f);
-        // }
 
         public void Initialize(SubQuadCube subQuadCube, Material material)
         {
             SubQuadCube = subQuadCube;
+            transform.position = SubQuadCube.CenterPosition;
+            _baseName = _gridGen.GetGrid().SubQuads.IndexOf(SubQuadCube.SubQuad) + "_" + SubQuadCube.Y;
+
             for (int i = 0; i < 6; i++)
             {
-                possibleSocketsAllDir.Add(new HashSet<string>());  // 假设每个 HashSet 预计最多包含 10 个元素
+                possibleSocketsAllDir.Add(new HashSet<string>());
             }
+
             ReSetPossibleModules();
             this.material = material;
-            // shouldCollapse = true;
         }
 
         public void ReSetPossibleModules()
@@ -72,26 +58,23 @@ namespace Modules
 
             realPossibleIndices = Enumerable.Range(0, ALLPossibleModules.Count).ToList();
 
-            shouldReset = false;
+            _waveFunctionCollapse.resetSlots.Enqueue(this);
 
-            if (!WaveFunctionCollapse.resetSlots.Contains(this))
-            {
-                WaveFunctionCollapse.resetSlots.Add(this);
-            }
+            name = Convert.ToString(SubQuadCube.Bit, 2).PadLeft(8, '0') + "_" + _baseName;
         }
 
         public void UpdateModule(Module module)
         {
-            this.module.name = module.ToString();
-            this.module.GetComponent<MeshFilter>().mesh = module.Mesh;
-            FlipModule(this.module.GetComponent<MeshFilter>().mesh, module.Flip);
-            RotateModule(this.module.GetComponent<MeshFilter>().mesh, module.Rotation);
-            DeformModule(this.module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
-            this.module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
-            this.module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
-            this.module.GetComponent<MeshRenderer>().material = material;
-            this.module.GetComponent<MeshCollider>().sharedMesh = this.module.GetComponent<MeshFilter>().mesh;
-            this.module.layer = LayerMask.NameToLayer("ModuleCollider");
+            _module.name = module.ToString();
+            _module.GetComponent<MeshFilter>().mesh = module.Mesh;
+            FlipModule(_module.GetComponent<MeshFilter>().mesh, module.Flip);
+            RotateModule(_module.GetComponent<MeshFilter>().mesh, module.Rotation);
+            DeformModule(_module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
+            _module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
+            _module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
+            _module.GetComponent<MeshRenderer>().material = material;
+            _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
+            _module.layer = LayerMask.NameToLayer("ModuleCollider");
         }
 
         public void Collapse()
@@ -99,7 +82,6 @@ namespace Modules
             var selectedIndex = realPossibleIndices.Count == 0 ? 0 : realPossibleIndices.Last();
             realPossibleIndices.Clear();
             realPossibleIndices.Add(selectedIndex);
-            shouldReset = true;
         }
 
         private void RotateModule(Mesh mesh, int rotation)
@@ -151,7 +133,7 @@ namespace Modules
             {
                 possibleSockets.Clear();
             }
-            
+
             foreach (var possibleIndex in realPossibleIndices)
             {
                 for (int i = 0; i < 6; i++)
@@ -159,6 +141,7 @@ namespace Modules
                     possibleSocketsAllDir[i].Add(ALLPossibleModules[possibleIndex].Sockets[i]);
                 }
             }
+
             return possibleSocketsAllDir;
         }
     }

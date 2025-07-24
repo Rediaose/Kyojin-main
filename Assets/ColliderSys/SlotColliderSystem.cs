@@ -7,9 +7,9 @@ namespace ColliderSys
 {
     public class SlotColliderSystem : MonoBehaviour
     {
-        public string GetSlotColliderName(VertexY vertexY)
+        private string GetSlotColliderName(VertexY vertexY)
         {
-            return "SlotCollider_" + vertexY.name;
+            return "SlotCollider_" + vertexY.Name;
         }
 
         public void CreateSlotCollider(VertexY vertexY)
@@ -43,7 +43,7 @@ namespace ColliderSys
             var (meshs, neighbors) = vertexY.CreateSideMesh();
             for (int i = 0; i < meshs.Count; i++)
             {
-                GameObject sideCollider = new GameObject("Side_To_" + neighbors[i].name, typeof(SlotCollider),
+                GameObject sideCollider = new GameObject("Side_To_" + neighbors[i].Name, typeof(SlotCollider),
                     typeof(MeshCollider));
                 sideCollider.transform.SetParent(slotCollider.transform);
                 sideCollider.transform.localPosition = Vector3.up * Grid.CellHeight * 0.5f;

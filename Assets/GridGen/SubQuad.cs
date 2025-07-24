@@ -124,33 +124,15 @@ namespace GridGen
             UpdateSlot();
         }
 
-        public void UpdateSlot()
+        private void UpdateSlot()
         {
-            var gridGenTransform = Object.FindAnyObjectByType<GridGenerator>().transform;
-            var subQuads = gridGenTransform.GetComponent<GridGenerator>().GetGrid().SubQuads;
             if (!Slot)
             {
                 if (Bit != 0 && Bit != 255)
                 {
                     Slot = new GameObject("Slot", typeof(Slot)).GetComponent<Slot>();
-                    Slot.transform.SetParent(gridGenTransform);
-                    Slot.transform.position = CenterPosition;
-                    Material newMaterial;
-                    if (Y == 0)
-                    {
-                        newMaterial = Resources.Load<Material>("Material/Slot");
-                    }
-                    else
-                    {
-                        newMaterial = Resources.Load<Material>("Material/Slot");
-                    }
-
+                    Material newMaterial = Resources.Load<Material>("Material/Slot");
                     Slot.Initialize(this, newMaterial);
-                    Slot.name = Convert.ToString(Bit, 2).PadLeft(8, '0') + "_" + subQuads.IndexOf(this.SubQuad) + "_" +
-                                Slot.SubQuadCube.Y;
-
-                    //先暂时关闭在这里更新的逻辑，更新的逻辑放到波函数坍缩完之后再更新确切的模块
-                    // Slot.UpdateModule(Slot.PossibleModules[0]);
                 }
             }
             else
@@ -162,11 +144,7 @@ namespace GridGen
                 }
                 else
                 {
-                    Slot.name = Convert.ToString(Bit, 2).PadLeft(8, '0') + "_" + subQuads.IndexOf(this.SubQuad) + "_" +
-                                Slot.SubQuadCube.Y;
                     Slot.ReSetPossibleModules();
-                    //同样也现在这里关闭更新的逻辑
-                    // Slot.UpdateModule(Slot.PossibleModules[0]);
                 }
             }
         }

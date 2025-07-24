@@ -13,11 +13,11 @@ namespace GridGen
 
         //顶点相关的数据由六边形网格和三角形类各自生成并返回
         public readonly List<VertexHex> Hexes;
+        public readonly List<Triangle> Triangles;
+        
         public readonly List<VertexMid> Mids = new List<VertexMid>();
         public readonly List<VertexCenter> Centers = new List<VertexCenter>();
         public readonly List<Vertex> Vertices = new List<Vertex>();
-
-        public readonly List<Triangle> Triangles;
 
         //边相关的数据由这个全局的Grid的类生成，并依靠三角形类填充
         public readonly List<Edge> Edges = new List<Edge>();
@@ -27,13 +27,13 @@ namespace GridGen
 
         public Grid(int radius, int height, float cellSize, float cellHeight, int relaxTimes)
         {
-            Grid.Radius = radius;
-            Grid.Height = height;
-            Grid.CellSize = cellSize;
-            Grid.CellHeight = cellHeight;
+            Radius = radius;
+            Height = height;
+            CellSize = cellSize;
+            CellHeight = cellHeight;
             Hexes = VertexHex.Hex();
             Triangles = Triangle.TriangleHex(radius, this);
-            Edge.RandomlyMetgeTriangles(this);
+            Edge.RandomlyMergeTriangles(this);
 
             foreach (var triangle in Triangles)
             {
@@ -56,6 +56,11 @@ namespace GridGen
 
             GenVertexYs();
             GenSubQuadCubes();
+        }
+
+        private void InitializePlaneGrid()
+        {
+            
         }
 
         public void RelaxAllVertices()

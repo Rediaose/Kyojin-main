@@ -59,7 +59,7 @@ namespace ColliderSys
             }
         }
 
-        public void FindTarget()
+        private void FindTarget()
         {
             _preTargetVertexY = _targetVertexY;
             _preSelectedVertexY = _selectedVertexY;
@@ -124,7 +124,7 @@ namespace ColliderSys
             }
         }
 
-        public void Add(InputAction.CallbackContext context)
+        private void Add(InputAction.CallbackContext context)
         {
             if (_targetVertexY != null && !_targetVertexY.IsActive)
             {
@@ -134,7 +134,7 @@ namespace ColliderSys
             }
         }
 
-        public void Delete(InputAction.CallbackContext context)
+        private void Delete(InputAction.CallbackContext context)
         {
             if (_selectedVertexY != null && _selectedVertexY.IsActive)
             {
@@ -149,21 +149,6 @@ namespace ColliderSys
             // 从摄像机发射射线，检测鼠标点击的位置
             Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
             return Physics.Raycast(ray, out hit, raycastRange, clickerLayerMask);
-        }
-
-        private void OnDrawGizmos()
-        {
-            if (_targetVertexY != null)
-            {
-                Gizmos.color = Color.red;
-                Gizmos.DrawSphere(_targetVertexY.WorldPosition, 0.1f);
-            }
-
-            if (_selectedVertexY != null)
-            {
-                Gizmos.color = Color.green;
-                Gizmos.DrawSphere(_selectedVertexY.WorldPosition, 0.3f);
-            }
         }
     }
 }

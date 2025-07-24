@@ -29,8 +29,8 @@ namespace GridGen
             }
             return null;
         }
-        
-        public void MergeNeighborTriangles(Grid grid)
+
+        private void MergeNeighborTriangles(Grid grid)
         {
             if (NeighborTriangles.Count != 2) return;
             foreach (var neighbor in NeighborTriangles)
@@ -51,7 +51,7 @@ namespace GridGen
             grid.Mids.Remove(Mid);
         }
 
-        public static void RandomlyMetgeTriangles(Grid grid)
+        public static void RandomlyMergeTriangles(Grid grid)
         {
             var edges=new List<Edge>(grid.Edges);
             ShuffleList(edges);
@@ -63,16 +63,15 @@ namespace GridGen
                 }
             }
         }
-        
-        // Fisher-Yates 洗牌算法
-        public static void ShuffleList<T>(List<T> list)
+
+        private static void ShuffleList<T>(List<T> list)
         {
             Random rng = new Random();
             int n = list.Count;
             while (n > 1)
             {
                 n--;
-                int k = rng.Next(n + 1); // 生成 0 到 n-1 之间的随机索引
+                int k = rng.Next(n + 1);
                 (list[k], list[n]) = (list[n], list[k]);
             }
         }
