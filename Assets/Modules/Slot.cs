@@ -27,7 +27,6 @@ namespace Modules
             module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             module.transform.SetParent(transform);
             module.transform.localPosition = Vector3.zero;
-            var tmp = GetComponentInParent<WorldMaster>();
             GridGenerator.slots.Add(this);
         }
 
