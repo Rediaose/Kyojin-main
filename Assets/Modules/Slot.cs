@@ -1,24 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ColliderSys;
 using GridGen;
 using UnityEngine;
+using WFC;
 using Grid = GridGen.Grid;
 
 namespace Modules
 {
     public class Slot : MonoBehaviour
     {
-        public List<Module> PossibleModules;
+        public List<Module> ALLPossibleModules;
+        public List<int> realPossibleIndices;
+        private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
         public SubQuadCube SubQuadCube;
         public GameObject module;
-        public Grid grid;
 
         public Material material;
 
         // public bool shouldCollapse;
-        public int selectedIndex = 0;
-        public Module SelectedModule = null;
         public bool shouldReset = false;
 
         private void Awake()
@@ -26,12 +27,22 @@ namespace Modules
             module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             module.transform.SetParent(transform);
             module.transform.localPosition = Vector3.zero;
-            grid=GetComponent()
+            var tmp = GetComponentInParent<WorldMaster>();
+            GridGenerator.slots.Add(this);
         }
 
         public void OnSelected()
         {
             Debug.Log("Selected");
+        }
+
+        private void OnDestroy()
+        {
+            GridGenerator.slots.Remove(this);
+            if (WaveFunctionCollapse.resetSlots.Contains(this))
+            {
+                WaveFunctionCollapse.resetSlots.Remove(this);
+            }
         }
 
         // private void OnDrawGizmos()
@@ -43,6 +54,10 @@ namespace Modules
         public void Initialize(SubQuadCube subQuadCube, Material material)
         {
             SubQuadCube = subQuadCube;
+            for (int i = 0; i < 6; i++)
+            {
+                possibleSocketsAllDir.Add(new HashSet<string>());  // 假设每个 HashSet 预计最多包含 10 个元素
+            }
             ReSetPossibleModules();
             this.material = material;
             // shouldCollapse = true;
@@ -50,18 +65,24 @@ namespace Modules
 
         public void ReSetPossibleModules()
         {
-            PossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit);
-            if (PossibleModules.Count <= 0)
+            ALLPossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit);
+            if (ALLPossibleModules.Count <= 0)
             {
                 throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
             }
 
-            shouldReset = true;
+            realPossibleIndices = Enumerable.Range(0, ALLPossibleModules.Count).ToList();
+
+            shouldReset = false;
+
+            if (!WaveFunctionCollapse.resetSlots.Contains(this))
+            {
+                WaveFunctionCollapse.resetSlots.Add(this);
+            }
         }
 
         public void UpdateModule(Module module)
         {
-            this.SelectedModule = module;
             this.module.name = module.ToString();
             this.module.GetComponent<MeshFilter>().mesh = module.Mesh;
             FlipModule(this.module.GetComponent<MeshFilter>().mesh, module.Flip);
@@ -72,6 +93,14 @@ namespace Modules
             this.module.GetComponent<MeshRenderer>().material = material;
             this.module.GetComponent<MeshCollider>().sharedMesh = this.module.GetComponent<MeshFilter>().mesh;
             this.module.layer = LayerMask.NameToLayer("ModuleCollider");
+        }
+
+        public void Collapse()
+        {
+            var selectedIndex = realPossibleIndices.Count == 0 ? 0 : realPossibleIndices.Last();
+            realPossibleIndices.Clear();
+            realPossibleIndices.Add(selectedIndex);
+            shouldReset = true;
         }
 
         private void RotateModule(Mesh mesh, int rotation)
@@ -115,6 +144,23 @@ namespace Modules
             }
 
             mesh.vertices = vertices;
+        }
+
+        public List<HashSet<String>> GetPossibleSockets()
+        {
+            foreach (var possibleSockets in possibleSocketsAllDir)
+            {
+                possibleSockets.Clear();
+            }
+            
+            foreach (var possibleIndex in realPossibleIndices)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    possibleSocketsAllDir[i].Add(ALLPossibleModules[possibleIndex].Sockets[i]);
+                }
+            }
+            return possibleSocketsAllDir;
         }
     }
 }

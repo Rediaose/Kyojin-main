@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using ColliderSys;
 using Modules;
 using UnityEditor;
@@ -19,6 +20,8 @@ namespace GridGen
         private Grid _grid;
         private WorldMaster _worldMaster;
         private WaveFunctionCollapse _waveFunctionCollapse;
+        public static List<Slot> slots = new List<Slot>();
+        
 
         private void Awake()
         {
