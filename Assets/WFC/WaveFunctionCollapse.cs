@@ -11,24 +11,13 @@ namespace WFC
 {
     public class WaveFunctionCollapse : MonoBehaviour
     {
-        private WorldMaster worldMaster;
-        private GridGenerator gridGenerator;
-        private ModuleLibrary moduleLibrary;
-
         public Queue<Slot> resetSlots = new();
-        public HashSet<Slot> InvolvedSlots = new();
+        private readonly HashSet<Slot> InvolvedSlots = new();
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();
 
         private Stack<Slot> PropageteStack = new Stack<Slot>();
-
-        private void Awake()
-        {
-            worldMaster = GetComponentInParent<WorldMaster>();
-            gridGenerator = worldMaster.gridGen;
-            moduleLibrary = Instantiate(gridGenerator.moduleLibrary);
-        }
 
         public void WFC()
         {
@@ -58,6 +47,20 @@ namespace WFC
         private void CollapseAndPropagate()
         {
             needCollapseSlots = InvolvedSlots.ToList();
+            try
+            {
+                needCollapseSlots.Sort((a, b) =>
+                    (a.transform.position.x + a.transform.position.y + a.transform.position.z) >
+                    (b.transform.position.x + b.transform.position.y + b.transform.position.z)
+                        ? 1
+                        : -1);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("Sorting failed: " + e.Message);
+            }
+
+            Debug.Log(needCollapseSlots.Count);
             while (needCollapseSlots.Count > 0)
             {
                 var collapsingSlot = GetCollapsingSlot();
@@ -86,6 +89,7 @@ namespace WFC
         private void Collapse(Slot collapsingSlot)
         {
             needCollapseSlots.Remove(collapsingSlot);
+            Debug.Log(collapsingSlot.name+"开始坍缩");
             if (!collapsingSlot) return;
             collapsingSlot.Collapse();
         }
@@ -136,6 +140,7 @@ namespace WFC
             {
                 slot.UpdateModule(slot.ALLPossibleModules[slot.realPossibleIndices[0]]);
             }
+
             InvolvedSlots.Clear();
         }
     }

@@ -29,21 +29,7 @@ namespace Modules
                 byte bit = Convert.ToByte(child.name.Substring(0, 8), 2);
                 string[] sockets = GetSockets(child);
 
-                //为了调试暂时去掉了所有c的模块
-                bool flag = true;
-                // foreach (string socket in sockets)
-                // {
-                //     if (socket == "c")
-                //     {
-                //         flag = false;
-                //         break;
-                //     }
-                // }
-
-                if (flag)
-                {
-                    AddTransformedModules(bit, sockets, mesh);
-                }
+                AddTransformedModules(bit, sockets, mesh);
             }
         }
 
@@ -75,7 +61,7 @@ namespace Modules
                                    original[6] + original[5] + original[4];
             byte flippedBit = Convert.ToByte(flippedStrBit, 2);
             string[] flippedSocket = (string[])sockets.Clone();
-            
+
             (flippedSocket[0], flippedSocket[2]) = (flippedSocket[2], flippedSocket[0]);
             return (flippedBit, flippedSocket);
         }
@@ -126,11 +112,6 @@ namespace Modules
         {
             return _moduleLibrary[bit];
         }
-
-        // public List<Module> GetModules(string moduleName)
-        // {
-        //     return _moduleLibrary[Convert.ToByte(moduleName, 2)];
-        // }
 
         private string[] GetSockets(Transform child)
         {

@@ -5,6 +5,7 @@ using Modules;
 using UnityEditor;
 using UnityEngine;
 using WFC;
+using Random = UnityEngine.Random;
 
 namespace GridGen
 {
@@ -20,26 +21,30 @@ namespace GridGen
         private Grid _grid;
         private WorldMaster _worldMaster;
         private WaveFunctionCollapse _waveFunctionCollapse;
-        public static List<Slot> Slots = new List<Slot>();
-        
+
 
         private void Awake()
         {
             _grid = new Grid(radius, height, cellSize, cellHeight, relaxTimes);
             moduleLibrary = Instantiate(moduleLibrary);
             _worldMaster = GetComponentInParent<WorldMaster>();
-            _waveFunctionCollapse= GetComponentInParent<WaveFunctionCollapse>();
+            _waveFunctionCollapse = GetComponentInParent<WaveFunctionCollapse>();
         }
-        
+
         private void Start()
         {
             foreach (var vertex in _grid.Vertices)
             {
                 foreach (var vertexY in vertex.VertexYs)
                 {
-                    vertexY.UpdateNeighborCubes();
+                    // if (vertexY.Y == 1)
+                    // {
+                    //     vertexY.IsActive = true;
+                    //     vertexY.UpdateNeighborCubes();
+                    // }
                 }
             }
+            // _waveFunctionCollapse.WFC();
         }
 
         public Grid GetGrid()
@@ -54,10 +59,14 @@ namespace GridGen
             Gizmos.color = Color.gray;
             foreach (var subQuad in _grid.SubQuads)
             {
-                Gizmos.DrawLine(subQuad.A.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up, subQuad.B.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up);
-                Gizmos.DrawLine(subQuad.B.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up, subQuad.C.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up);
-                Gizmos.DrawLine(subQuad.C.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up, subQuad.D.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up);
-                Gizmos.DrawLine(subQuad.D.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up, subQuad.A.CurrPlanePosition+Grid.CellHeight*0.5f*Vector3.up);
+                Gizmos.DrawLine(subQuad.A.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up,
+                    subQuad.B.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up);
+                Gizmos.DrawLine(subQuad.B.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up,
+                    subQuad.C.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up);
+                Gizmos.DrawLine(subQuad.C.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up,
+                    subQuad.D.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up);
+                Gizmos.DrawLine(subQuad.D.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up,
+                    subQuad.A.CurrPlanePosition + Grid.CellHeight * 0.5f * Vector3.up);
             }
         }
     }

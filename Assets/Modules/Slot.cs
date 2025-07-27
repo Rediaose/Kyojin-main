@@ -30,7 +30,6 @@ namespace Modules
             _gridGen = FindAnyObjectByType<GridGenerator>();
             transform.SetParent(_gridGen.transform);
             _waveFunctionCollapse = GetComponentInParent<WorldMaster>().waveFunctionCollapse;
-            GridGenerator.Slots.Add(this);
         }
 
         public void Initialize(SubQuadCube subQuadCube, Material material)

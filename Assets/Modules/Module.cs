@@ -13,15 +13,13 @@ namespace Modules
         public int Rotation;
         public bool Flip;
 
-        public static int[] neighborSocket = { 3, 2, 1, 0, 5, 4 };
-
         public Module(byte bit, string[] sockets, Mesh mesh, int rotation, bool flip)
         {
-            this.Bit = bit;
-            this.Sockets = sockets;
-            this.Mesh = mesh;
-            this.Rotation = rotation;
-            this.Flip = flip;
+            Bit = bit;
+            Sockets = sockets;
+            Mesh = mesh;
+            Rotation = rotation;
+            Flip = flip;
         }
 
         public override string ToString()
