@@ -12,12 +12,14 @@ namespace Modules
         public Mesh Mesh;
         public int Rotation;
         public bool Flip;
+        public Material[] materials;
 
-        public Module(byte bit, string[] sockets, Mesh mesh, int rotation, bool flip)
+        public Module(byte bit, string[] sockets, Mesh mesh,Material[] materials, int rotation, bool flip)
         {
             Bit = bit;
             Sockets = sockets;
             Mesh = mesh;
+            this.materials = materials;
             Rotation = rotation;
             Flip = flip;
         }

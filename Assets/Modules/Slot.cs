@@ -20,19 +20,18 @@ namespace Modules
         private string _baseName;
         private WaveFunctionCollapse _waveFunctionCollapse;
 
-        public Material material;
-
         private void Awake()
         {
             _module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             _module.transform.SetParent(transform);
             _module.transform.localPosition = Vector3.zero;
             _gridGen = FindAnyObjectByType<GridGenerator>();
+            
             transform.SetParent(_gridGen.transform);
             _waveFunctionCollapse = GetComponentInParent<WorldMaster>().waveFunctionCollapse;
         }
 
-        public void Initialize(SubQuadCube subQuadCube, Material material)
+        public void Initialize(SubQuadCube subQuadCube)
         {
             SubQuadCube = subQuadCube;
             transform.position = SubQuadCube.CenterPosition;
@@ -44,12 +43,11 @@ namespace Modules
             }
 
             ReSetPossibleModules();
-            this.material = material;
         }
 
         public void ReSetPossibleModules()
         {
-            ALLPossibleModules = ModuleLibrary.GetModules(SubQuadCube.Bit);
+            ALLPossibleModules = _gridGen.moduleLibrary.GetModules(SubQuadCube.Bit);
             if (ALLPossibleModules.Count <= 0)
             {
                 throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
@@ -71,16 +69,17 @@ namespace Modules
             DeformModule(_module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
             _module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
             _module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
-            _module.GetComponent<MeshRenderer>().material = material;
+            _module.GetComponent<MeshRenderer>().materials = module.materials;
             _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
             _module.layer = LayerMask.NameToLayer("ModuleCollider");
         }
 
         public void Collapse()
         {
-            var selectedIndex = realPossibleIndices.Count == 0 ? 0 : realPossibleIndices.Last();
+            var selectedIndex = realPossibleIndices.Last();
             realPossibleIndices.Clear();
             realPossibleIndices.Add(selectedIndex);
+            // Debug.Log(name+"模块坍缩为: " + ALLPossibleModules[selectedIndex].ToString());
         }
 
         private void RotateModule(Mesh mesh, int rotation)

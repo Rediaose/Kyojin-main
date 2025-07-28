@@ -68,6 +68,7 @@ namespace GridGen
         public readonly List<SubQuadCube> NeighborCubes = Enumerable.Repeat<SubQuadCube>(null, 6).ToList();
         public byte Bit = 0;
         public readonly Vector3 CenterPosition;
+        public int ActiveVerticesCount = 0;
 
         public SubQuadCube(SubQuad subQuad, int y)
         {
@@ -108,11 +109,13 @@ namespace GridGen
         public void UpdateBit()
         {
             byte result = 0;
+            ActiveVerticesCount = 0;
             for (int i = 0; i < VertexYs.Length; i++)
             {
                 if (VertexYs[i].IsActive)
                 {
                     result += 1;
+                    ActiveVerticesCount++;
                 }
 
                 if (i < VertexYs.Length - 1)
@@ -131,8 +134,7 @@ namespace GridGen
                 if (Bit != 0 && Bit != 255)
                 {
                     Slot = new GameObject("Slot", typeof(Slot)).GetComponent<Slot>();
-                    Material newMaterial = Resources.Load<Material>("Material/Slot");
-                    Slot.Initialize(this, newMaterial);
+                    Slot.Initialize(this);
                 }
             }
             else
@@ -152,6 +154,20 @@ namespace GridGen
         public bool IsActive()
         {
             return Bit != 0 && Bit != 255;
+        }
+        
+        public int GetUpperActiveVertexCount()
+        {
+            int count = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                if (VertexYs[i].IsActive)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
     }
 }

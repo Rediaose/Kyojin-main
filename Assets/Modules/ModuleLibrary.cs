@@ -9,7 +9,7 @@ namespace Modules
     {
         [SerializeField] private GameObject importedModules;
 
-        private static readonly List<Module>[] _moduleLibrary = new List<Module>[256];
+        private readonly List<Module>[] _moduleLibrary = new List<Module>[256];
 
         private void Awake()
         {
@@ -26,10 +26,11 @@ namespace Modules
             foreach (Transform child in importedModules.transform)
             {
                 Mesh mesh = child.GetComponent<MeshFilter>().sharedMesh;
+                Material[] materials = child.GetComponent<MeshRenderer>().sharedMaterials;
                 byte bit = Convert.ToByte(child.name.Substring(0, 8), 2);
                 string[] sockets = GetSockets(child);
 
-                AddTransformedModules(bit, sockets, mesh);
+                AddTransformedModules(bit, sockets, mesh, materials);
             }
         }
 
@@ -66,17 +67,17 @@ namespace Modules
             return (flippedBit, flippedSocket);
         }
 
-        private void AddTransformedModules(byte bit, string[] sockets, Mesh mesh)
+        private void AddTransformedModules(byte bit, string[] sockets, Mesh mesh, Material[] materials)
         {
             var originalBit = bit;
             // string st = bit + "(" + Convert.ToString(bit, 2).PadLeft(8, '0') + ")[" + string.Join("", sockets) + "]";
-            _moduleLibrary[bit].Add(new Module(bit, sockets, mesh, 0, false));
+            _moduleLibrary[bit].Add(new Module(bit, sockets, mesh, materials, 0, false));
             for (int i = 1; i <= 3; i++)
             {
                 var (rotatedBit, rotatedSocket) = Rotate(bit, sockets, i);
                 if (rotatedBit == originalBit) break;
 
-                _moduleLibrary[rotatedBit].Add(new Module(rotatedBit, rotatedSocket, mesh, i, false));
+                _moduleLibrary[rotatedBit].Add(new Module(rotatedBit, rotatedSocket, mesh, materials, i, false));
                 // st += " -> " + rotatedBit + "(" +
                 //       Convert.ToString(rotatedBit, 2).PadLeft(8, '0') + ")[" + string.Join("", rotatedSocket) + "]";
             }
@@ -100,7 +101,7 @@ namespace Modules
                 var (rotatedBit, rotatedSocket) = Rotate(flippedBit, flippedSocket, i);
 
                 _moduleLibrary[rotatedBit]
-                    .Add(new Module(rotatedBit, rotatedSocket, mesh, i, true));
+                    .Add(new Module(rotatedBit, rotatedSocket, mesh, materials, i, true));
                 // st += " -> " + rotatedBit + "(" +
                 //       Convert.ToString(rotatedBit, 2).PadLeft(8, '0') + ")[" + string.Join("", rotatedSocket) + "]";
             }
@@ -108,7 +109,7 @@ namespace Modules
             // Debug.Log(st);
         }
 
-        public static List<Module> GetModules(byte bit)
+        public List<Module> GetModules(byte bit)
         {
             return _moduleLibrary[bit];
         }

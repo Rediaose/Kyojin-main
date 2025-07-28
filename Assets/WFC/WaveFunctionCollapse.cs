@@ -50,7 +50,7 @@ namespace WFC
             try
             {
                 needCollapseSlots.Sort((a, b) =>
-                    (a.transform.position.x + a.transform.position.y + a.transform.position.z) >
+                    (a.transform.position.x + a.transform.position.y + a.transform.position.z) <
                     (b.transform.position.x + b.transform.position.y + b.transform.position.z)
                         ? 1
                         : -1);
@@ -76,11 +76,23 @@ namespace WFC
 
             foreach (var slot in needCollapseSlots)
             {
-                if (slot.realPossibleIndices.Count < minPossibleCount)
-                {
-                    minPossibleCount = slot.realPossibleIndices.Count;
-                    collapsingSlot = slot;
-                }
+                //选择可能性最少的
+                if (slot.realPossibleIndices.Count > minPossibleCount) continue;
+                //如果有多个可能性一样多的 选择Y坐标最大的
+                if (slot.realPossibleIndices.Count == minPossibleCount &&
+                    slot.SubQuadCube.Y < collapsingSlot.SubQuadCube.Y) continue;
+                //如果有多个Y坐标一样大的 选择上半部分激活点数最多的
+                if (slot.realPossibleIndices.Count == minPossibleCount &&
+                    slot.SubQuadCube.GetUpperActiveVertexCount() <
+                    collapsingSlot.SubQuadCube.GetUpperActiveVertexCount()) continue;
+                //如果有多个上半部分激活点数一样多的 选择下半部分激活点数最多的
+                if (slot.realPossibleIndices.Count == minPossibleCount &&
+                    slot.SubQuadCube.GetUpperActiveVertexCount() ==
+                    collapsingSlot.SubQuadCube.GetUpperActiveVertexCount() && slot.SubQuadCube.ActiveVerticesCount <
+                    collapsingSlot.SubQuadCube.ActiveVerticesCount) continue;
+
+                minPossibleCount = slot.realPossibleIndices.Count;
+                collapsingSlot = slot;
             }
 
             return collapsingSlot;
@@ -89,13 +101,15 @@ namespace WFC
         private void Collapse(Slot collapsingSlot)
         {
             needCollapseSlots.Remove(collapsingSlot);
-            Debug.Log(collapsingSlot.name+"开始坍缩");
             if (!collapsingSlot) return;
             collapsingSlot.Collapse();
         }
 
         private void Constrain(Slot neighborSlot, HashSet<String> possibleSockets, int dirNgb2Curr)
         {
+            //如果邻居Slot的可能性已经被约束到1了（不论是坍缩为1还是被约束删减到1） 都不需要再约束了
+            if (neighborSlot.realPossibleIndices.Count == 1) return;
+
             var countBefore = neighborSlot.realPossibleIndices.Count;
             neighborSlot.realPossibleIndices.RemoveAll(possibleIndex =>
             {
