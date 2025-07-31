@@ -18,6 +18,7 @@ namespace GridGen
         [SerializeField] private int height = 3;
         [SerializeField] public ModuleLibrary moduleLibrary;
         [SerializeField] public ModuleLibrary wallModuleLibrary;
+        [SerializeField] public ModuleLibrary brokenModuleLibrary;
 
         private Grid _grid;
         private WorldMaster _worldMaster;
@@ -28,7 +29,11 @@ namespace GridGen
         private void Awake()
         {
             _grid = new Grid(radius, height, cellSize, cellHeight, relaxTimes);
+            
             moduleLibrary = Instantiate(moduleLibrary);
+            wallModuleLibrary = Instantiate(wallModuleLibrary);
+            brokenModuleLibrary = Instantiate(brokenModuleLibrary);
+            
             _worldMaster = GetComponentInParent<WorldMaster>();
             _waveFunctionCollapse = _worldMaster.waveFunctionCollapse;
             _slotCollider = _worldMaster.slotColliderSystem;
@@ -36,27 +41,7 @@ namespace GridGen
 
         private void Start()
         {
-            foreach (var vertex in _grid.Vertices)
-            {
-                foreach (var vertexY in vertex.VertexYs)
-                {
-                    if (vertexY.Y == 1 && Random.value <= 0.1)
-                    {
-                        vertexY.IsActive = true;
-                        _slotCollider.CreateSlotCollider(vertexY);
-                    }
-                }
-            }
             
-            foreach (var subQuad in _grid.SubQuads)
-            {
-                foreach (var subQuadCube in subQuad.SubQuadCubes)
-                {
-                    subQuadCube.UpdateBit();
-                }
-            }
-            
-            _waveFunctionCollapse.WFC();
         }
 
         public Grid GetGrid()

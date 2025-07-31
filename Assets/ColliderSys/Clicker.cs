@@ -55,7 +55,7 @@ namespace ColliderSys
             if (_preSelectedVertexY != _selectedVertexY ||
                 _preTargetVertexY != _targetVertexY)
             {
-                cursor.UpdateCursor(_hit,_hitType, _selectedVertexY, _targetVertexY);
+                cursor.UpdateCursor(_hit, _hitType, _selectedVertexY, _targetVertexY);
             }
         }
 
@@ -106,8 +106,8 @@ namespace ColliderSys
                     {
                         _targetVertexY = subQuad.C.VertexYs[1];
                     }
-                    
-                    _hitType= RayHitType.Ground;
+
+                    _hitType = RayHitType.Ground;
                 }
                 else if (_hit.transform.GetComponent<SlotCollider>())
                 {
@@ -126,12 +126,11 @@ namespace ColliderSys
 
         private void Add(InputAction.CallbackContext context)
         {
-            if (_targetVertexY != null && !_targetVertexY.IsActive)
-            {
-                _targetVertexY.FlipActive();
-                _slotColliderSystem.CreateSlotCollider(_targetVertexY);
-                _waveFunctionCollapse.WFC();
-            }
+            if (_targetVertexY == null || !_targetVertexY.CanActivate || _targetVertexY.IsActive) return;
+
+            _targetVertexY.FlipActive();
+            _slotColliderSystem.CreateSlotCollider(_targetVertexY);
+            _waveFunctionCollapse.WFC();
         }
 
         private void Delete(InputAction.CallbackContext context)

@@ -19,7 +19,7 @@ namespace GridGen
         {
             CurrPlanePosition = CubeCoord.PlanePosition + Offset;
         }
-        
+
         public void SortSubQuads()
         {
             SortedSubQuads = SubQuads.ToList();
@@ -213,7 +213,8 @@ namespace GridGen
         public readonly string Name;
         public readonly Vector3 WorldPosition;
         public readonly List<SubQuadCube> SubQuadCubes = new();
-        public bool IsActive;
+        private bool _isActive = false;
+        public bool CanActivate = true;
 
         public VertexY(Vertex vertex, int y)
         {
@@ -221,21 +222,36 @@ namespace GridGen
             Y = y;
             Name = "VertexY_" + Vertex.Index + "_" + Y;
             WorldPosition = vertex.CurrPlanePosition + Vector3.up * y * Grid.CellHeight;
+
+            if (Y == 0 || Y == Grid.Height)
+            {
+                CanActivate = false;
+            }
+        }
+
+        public bool IsActive
+        {
+            get => _isActive;
+            set
+            {
+                if (CanActivate == false)
+                {
+                    Debug.Log("顶点" + Name + "不能被激活");
+                    return;
+                }
+                _isActive = value;
+            }
         }
 
         public void FlipActive()
         {
-            IsActive = !IsActive;
+            IsActive = !_isActive;
             UpdateNeighborCubes();
         }
 
+
         public void UpdateNeighborCubes()
         {
-            if (Y == 0 || Y == Grid.Height)
-            {
-                IsActive = false;
-            }
-
             foreach (SubQuadCube subQuadCube in SubQuadCubes)
             {
                 subQuadCube.UpdateBit();

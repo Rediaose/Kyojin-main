@@ -12,7 +12,7 @@ namespace WFC
     public class WaveFunctionCollapse : MonoBehaviour
     {
         public Queue<Slot> resetSlots = new();
-        private readonly HashSet<Slot> InvolvedSlots = new();
+        private HashSet<Slot> InvolvedSlots = new();
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();
@@ -26,17 +26,21 @@ namespace WFC
             UpdateModule();
         }
 
-        private void Reset()
+        public void Reset()
         {
+            InvolvedSlots = resetSlots.ToHashSet();
             while (resetSlots.Count > 0)
             {
                 Slot slot = resetSlots.Dequeue();
                 InvolvedSlots.Add(slot);
 
                 var neighborCubes = slot.SubQuadCube.NeighborCubes;
-                foreach (var neighborCube in neighborCubes)
+                for (int i = 0; i < 6; i++)
                 {
-                    if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot))
+                    if (!slot.IsRealNeighbor(i)) continue;
+                    var neighborCube = neighborCubes[i];
+                    if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot) &&
+                        neighborCube.state != CubeState.Wall)
                     {
                         neighborCube.Slot.ReSetPossibleModules();
                     }
@@ -44,21 +48,16 @@ namespace WFC
             }
         }
 
-        private void CollapseAndPropagate()
+        public void CollapseAndPropagate()
         {
             needCollapseSlots = InvolvedSlots.ToList();
-            try
-            {
-                needCollapseSlots.Sort((a, b) =>
-                    (a.transform.position.x + a.transform.position.y + a.transform.position.z) <
-                    (b.transform.position.x + b.transform.position.y + b.transform.position.z)
-                        ? 1
-                        : -1);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError("Sorting failed: " + e.Message);
-            }
+
+            needCollapseSlots.Sort((a, b) =>
+                (a.transform.position.x + a.transform.position.y + a.transform.position.z) <
+                (b.transform.position.x + b.transform.position.y + b.transform.position.z)
+                    ? 1
+                    : -1);
+
 
             Debug.Log(needCollapseSlots.Count);
             while (needCollapseSlots.Count > 0)
@@ -83,10 +82,12 @@ namespace WFC
                     slot.SubQuadCube.Y < collapsingSlot.SubQuadCube.Y) continue;
                 //如果有多个Y坐标一样大的 选择上半部分激活点数最多的
                 if (slot.realPossibleIndices.Count == minPossibleCount &&
+                    slot.SubQuadCube.Y == collapsingSlot.SubQuadCube.Y &&
                     slot.SubQuadCube.GetUpperActiveVertexCount() <
                     collapsingSlot.SubQuadCube.GetUpperActiveVertexCount()) continue;
                 //如果有多个上半部分激活点数一样多的 选择下半部分激活点数最多的
                 if (slot.realPossibleIndices.Count == minPossibleCount &&
+                    slot.SubQuadCube.Y == collapsingSlot.SubQuadCube.Y &&
                     slot.SubQuadCube.GetUpperActiveVertexCount() ==
                     collapsingSlot.SubQuadCube.GetUpperActiveVertexCount() && slot.SubQuadCube.ActiveVerticesCount <
                     collapsingSlot.SubQuadCube.ActiveVerticesCount) continue;
@@ -148,7 +149,7 @@ namespace WFC
             }
         }
 
-        private void UpdateModule()
+        public void UpdateModule()
         {
             foreach (var slot in InvolvedSlots)
             {

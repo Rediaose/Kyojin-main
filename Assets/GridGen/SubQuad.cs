@@ -59,6 +59,14 @@ namespace GridGen
         }
     }
 
+    public enum CubeState
+    {
+        NoneSpecific,
+        Normal,
+        Broken,
+        Wall
+    }
+
     public class SubQuadCube
     {
         public readonly SubQuad SubQuad;
@@ -69,6 +77,7 @@ namespace GridGen
         public byte Bit = 0;
         public readonly Vector3 CenterPosition;
         public int ActiveVerticesCount = 0;
+        public CubeState state = CubeState.Normal;
 
         public SubQuadCube(SubQuad subQuad, int y)
         {
@@ -106,7 +115,7 @@ namespace GridGen
             }
         }
 
-        public void UpdateBit()
+        public void UpdateBit(CubeState state = CubeState.NoneSpecific)
         {
             byte result = 0;
             ActiveVerticesCount = 0;
@@ -122,13 +131,14 @@ namespace GridGen
                     result <<= 1;
             }
 
-            if (result == Bit) return;
+            // if (result == Bit) return;
             Bit = result;
-            UpdateSlot();
+            UpdateSlot(state);
         }
 
-        private void UpdateSlot()
+        private void UpdateSlot(CubeState state = CubeState.NoneSpecific)
         {
+            StateChange(state);
             if (!Slot)
             {
                 if (Bit != 0 && Bit != 255)
@@ -150,12 +160,26 @@ namespace GridGen
                 }
             }
         }
+        
+        private void StateChange(CubeState cubeState)
+        {
+            if (cubeState != CubeState.NoneSpecific)
+            {
+                state = cubeState;
+                return;
+            }
+
+            if (state == CubeState.Broken)
+            {
+                state = CubeState.Normal;
+            }
+        }
 
         public bool IsActive()
         {
             return Bit != 0 && Bit != 255;
         }
-        
+
         public int GetUpperActiveVertexCount()
         {
             int count = 0;

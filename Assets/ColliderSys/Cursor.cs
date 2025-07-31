@@ -7,18 +7,23 @@ namespace ColliderSys
 {
     public class Cursor : MonoBehaviour
     {
+        public Material activeMaterial;
+        public Material inactiveMaterial;
+
         private MeshFilter _meshFilter;
-        
+        private MeshRenderer _meshRenderer;
+
         private void Awake()
         {
             transform.localScale = new Vector3(1.1f, 1.1f, 1.1f);
             _meshFilter = GetComponent<MeshFilter>();
+            _meshRenderer = GetComponent<MeshRenderer>();
         }
 
         public void UpdateCursor(RaycastHit hit, RayHitType hitType, VertexY selected, VertexY target)
         {
             if (hitType == RayHitType.None) return;
-            
+
             _meshFilter.mesh.Clear();
             if (hitType == RayHitType.Ground)
             {
@@ -30,17 +35,26 @@ namespace ColliderSys
             {
                 _meshFilter.mesh = hit.transform.gameObject.GetComponent<MeshCollider>().sharedMesh;
                 //不知道为啥位置的偏移不一样
-                transform.position = selected.WorldPosition+ Vector3.up * (Grid.CellHeight * 0.5f);
-                
+                transform.position = selected.WorldPosition + Vector3.up * (Grid.CellHeight * 0.5f);
+
                 //对上下底面做特殊处理 避免重叠
-                if(target.Y> selected.Y)
+                if (target.Y > selected.Y)
                 {
                     transform.position += Vector3.up * (Grid.CellHeight * 0.1f);
                 }
-                else if(target.Y < selected.Y)
+                else if (target.Y < selected.Y)
                 {
                     transform.position -= Vector3.up * (Grid.CellHeight * 0.1f);
                 }
+            }
+
+            if (!target.CanActivate && _meshRenderer.sharedMaterial != inactiveMaterial)
+            {
+                _meshRenderer.sharedMaterial = inactiveMaterial;
+            }
+            else if (target.CanActivate && _meshRenderer.sharedMaterial != activeMaterial)
+            {
+                _meshRenderer.sharedMaterial = activeMaterial;
             }
         }
     }
