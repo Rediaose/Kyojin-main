@@ -1,0 +1,295 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using _0_Scripts.GridGen;
+using _0_Scripts.WFC;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Grid = _0_Scripts.GridGen.Grid;
+
+namespace _0_Scripts.Modules
+{
+    public class Slot : MonoBehaviour
+    {
+        public List<Module> ALLPossibleModules;
+        public List<int> realPossibleIndices;
+        private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
+        public SubQuadCube SubQuadCube;
+        private GameObject _module;
+        private string _baseName;
+
+
+        private void Awake()
+        {
+            _module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
+            _module.transform.SetParent(transform);
+            _module.transform.localPosition = Vector3.zero;
+
+            transform.SetParent(GridGenerator.Instance.transform);
+        }
+
+        public void Initialize(SubQuadCube subQuadCube, CubeState state = CubeState.NoneSpecific)
+        {
+            SubQuadCube = subQuadCube;
+            transform.position = SubQuadCube.CenterPosition;
+            _baseName = GridGenerator.Instance.GetGrid().SubQuads.IndexOf(SubQuadCube.SubQuad) + "_" + SubQuadCube.Y;
+
+            for (int i = 0; i < 6; i++)
+            {
+                possibleSocketsAllDir.Add(new HashSet<string>());
+            }
+
+            ReSetPossibleModules(state);
+        }
+
+        public void ReSetPossibleModules(CubeState state = CubeState.NoneSpecific)
+        {
+            GetAllPossibleModules(state);
+
+            if (ALLPossibleModules.Count <= 0)
+            {
+                throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
+            }
+
+            realPossibleIndices = Enumerable.Range(0, ALLPossibleModules.Count).ToList();
+
+            WaveFunctionCollapse.Instance.resetSlots.Enqueue(this);
+
+            name = Convert.ToString(SubQuadCube.Bit, 2).PadLeft(8, '0') + "_" + _baseName;
+        }
+
+
+        private void GetAllPossibleModules(CubeState state = CubeState.NoneSpecific)
+        {
+            SubQuadCube.StateChange(state);
+
+            switch (SubQuadCube.State)
+            {
+                case CubeState.Normal:
+                    ALLPossibleModules = GridGenerator.Instance.moduleLibrary.GetModules(SubQuadCube.Bit);
+                    break;
+                case CubeState.Broken:
+                    ALLPossibleModules = GridGenerator.Instance.brokenModuleLibrary.GetModules(SubQuadCube.Bit);
+                    break;
+                case CubeState.Wall:
+                    ALLPossibleModules = GridGenerator.Instance.wallModuleLibrary.GetModules(SubQuadCube.Bit);
+                    break;
+            }
+        }
+
+        public void UpdateModule(Module module)
+        {
+            _module.name = module.ToString();
+            _module.GetComponent<MeshFilter>().mesh = module.Mesh;
+            FlipModule(_module.GetComponent<MeshFilter>().mesh, module.Flip);
+            RotateModule(_module.GetComponent<MeshFilter>().mesh, module.Rotation);
+            DeformModule(_module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
+            _module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
+            _module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
+            _module.GetComponent<MeshRenderer>().materials = module.materials;
+            _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
+            _module.layer = LayerMask.NameToLayer("ModuleCollider");
+        }
+
+        public void Collapse()
+        {
+            // SpecialProcess();
+            var selectedIndex = realPossibleIndices.Last();
+            // Debug.Log(name + "模块从" + realPossibleIndices.Count + "种可能性坍缩为: " + ALLPossibleModules[selectedIndex]);
+            realPossibleIndices.Clear();
+            realPossibleIndices.Add(selectedIndex);
+
+            if (SubQuadCube.State == CubeState.Normal)
+            {
+                bool flag = false;
+                foreach (var socket in ALLPossibleModules[selectedIndex].Sockets)
+                {
+                    if (socket == "b" || socket == "c" || socket == "e")
+                    {
+                        flag = true;
+                        break;
+                    }
+                }
+
+                if (flag) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
+                else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
+            }
+        }
+
+        private void SpecialProcess()
+        {
+            if (
+                ALLPossibleModules[0].Mesh.name == "00001111" ||
+                ALLPossibleModules[0].Mesh.name == "00011111" ||
+                ALLPossibleModules[0].Mesh.name == "11001111"
+            )
+            {
+                DeleteDualModule();
+            }
+        }
+
+        private void DeleteDualModule()
+        {
+            var tmp = new HashSet<String>();
+            var shouldDelete = new List<int>();
+            for (int i = 0; i < realPossibleIndices.Count; i++)
+            {
+                var s = "";
+                foreach (var ch in ALLPossibleModules[realPossibleIndices[i]].Sockets)
+                {
+                    if (ch != "i")
+                    {
+                        s += ch;
+                    }
+                    else s += "a";
+                }
+
+                if (!tmp.Add(s)) shouldDelete.Add(i);
+            }
+
+            for (int i = shouldDelete.Count - 1; i >= 0; i--)
+            {
+                realPossibleIndices.RemoveAt(shouldDelete[i]);
+            }
+        }
+
+        private void RotateModule(Mesh mesh, int rotation)
+        {
+            Vector3[] vertices = mesh.vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                vertices[i] = Quaternion.AngleAxis(90 * rotation, Vector3.up) * vertices[i];
+            }
+
+            mesh.vertices = vertices;
+        }
+
+        private void FlipModule(Mesh mesh, bool flip)
+        {
+            if (flip)
+            {
+                Vector3[] vertices = mesh.vertices;
+                for (int i = 0; i < vertices.Length; i++)
+                {
+                    vertices[i] = new Vector3(-vertices[i].x, vertices[i].y, vertices[i].z);
+                }
+
+                mesh.vertices = vertices;
+                //重新计算法线
+                mesh.triangles = mesh.triangles.Reverse().ToArray();
+            }
+        }
+
+        private void DeformModule(Mesh mesh, SubQuad subQuad)
+        {
+            Vector3[] vertices = mesh.vertices;
+            for (int i = 0; i < vertices.Length; i++)
+            {
+                Vector3 adX = Vector3.Lerp(subQuad.A.CurrPlanePosition, subQuad.D.CurrPlanePosition,
+                    (vertices[i].x + 0.5f));
+                Vector3 bcX = Vector3.Lerp(subQuad.B.CurrPlanePosition, subQuad.C.CurrPlanePosition,
+                    (vertices[i].x + 0.5f));
+                vertices[i] = Vector3.Lerp(adX, bcX, (vertices[i].z + 0.5f)) +
+                    Vector3.up * vertices[i].y * Grid.CellHeight - subQuad.GetCenterPosition();
+            }
+
+            mesh.vertices = vertices;
+        }
+
+        public List<HashSet<String>> GetPossibleSockets()
+        {
+            foreach (var possibleSockets in possibleSocketsAllDir)
+            {
+                possibleSockets.Clear();
+            }
+
+            foreach (var possibleIndex in realPossibleIndices)
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    possibleSocketsAllDir[i].Add(ALLPossibleModules[possibleIndex].Sockets[i]);
+                }
+            }
+
+            return possibleSocketsAllDir;
+        }
+
+        public bool IsRealNeighbor(int i)
+        {
+            var res = false;
+            if (i == 0) res = IsAllActive(0, 1, 4, 5);
+            else if (i == 1) res = IsAllActive(1, 2, 5, 6);
+            else if (i == 2) res = IsAllActive(2, 3, 6, 7);
+            else if (i == 3) res = IsAllActive(3, 0, 7, 4);
+            else if (i == 4) res = IsAllActive(0, 1, 2, 3);
+            else res = IsAllActive(4, 5, 6, 7);
+            return res;
+        }
+
+        private bool IsAllActive(int i0, int i1, int i2, int i3)
+        {
+            return SubQuadCube.VertexYs[i0].IsActive ||
+                   SubQuadCube.VertexYs[i1].IsActive ||
+                   SubQuadCube.VertexYs[i2].IsActive ||
+                   SubQuadCube.VertexYs[i3].IsActive;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+#if UNITY_EDITOR
+            // 缓存原始zTest状态
+            CompareFunction originalZTest = Handles.zTest;
+
+            // 设置深度测试规则（Always表示永不被遮挡）
+            Handles.zTest = CompareFunction.Always;
+
+            // 绘制球体时永不被遮挡
+            foreach (var vertexY in SubQuadCube.VertexYs)
+            {
+                if (vertexY.IsActive)
+                {
+                    Handles.color = Color.green;
+                    Handles.SphereHandleCap(
+                        0,
+                        vertexY.WorldPosition,
+                        Quaternion.identity,
+                        0.1f,
+                        EventType.Repaint
+                    );
+                }
+                else
+                {
+                    Handles.color = Color.gray;
+                    Handles.SphereHandleCap(
+                        0,
+                        vertexY.WorldPosition,
+                        Quaternion.identity,
+                        0.05f,
+                        EventType.Repaint
+                    );
+                }
+            }
+
+
+            // 恢复原始zTest设置
+            Handles.zTest = originalZTest;
+#endif
+
+            Gizmos.color = Color.white;
+            var vertices = SubQuadCube.VertexYs.Select(v => v.WorldPosition).ToArray();
+            Gizmos.DrawLine(vertices[0], vertices[1]);
+            Gizmos.DrawLine(vertices[1], vertices[2]);
+            Gizmos.DrawLine(vertices[2], vertices[3]);
+            Gizmos.DrawLine(vertices[3], vertices[0]);
+            Gizmos.DrawLine(vertices[4], vertices[5]);
+            Gizmos.DrawLine(vertices[5], vertices[6]);
+            Gizmos.DrawLine(vertices[6], vertices[7]);
+            Gizmos.DrawLine(vertices[7], vertices[4]);
+            Gizmos.DrawLine(vertices[0], vertices[4]);
+            Gizmos.DrawLine(vertices[1], vertices[5]);
+            Gizmos.DrawLine(vertices[2], vertices[6]);
+            Gizmos.DrawLine(vertices[3], vertices[7]);
+        }
+    }
+}

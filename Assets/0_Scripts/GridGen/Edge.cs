@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace _0_Scripts.GridGen
+{
+    public class Edge
+    {
+        public readonly HashSet<VertexHex> Vertices;
+        public readonly HashSet<Triangle> NeighborTriangles;
+        public readonly VertexMid Mid;
+        
+        public Edge(VertexHex a, VertexHex b, Grid grid)
+        {
+            Vertices = new HashSet<VertexHex> { a, b };
+            NeighborTriangles= new HashSet<Triangle>();
+            Mid = new VertexMid(this);
+            grid.Mids.Add(Mid);
+        }
+        
+        public static Edge FindEdge(VertexHex a, VertexHex b, Grid grid)
+        {
+            foreach (var edge in grid.Edges)
+            {
+                if (edge.Vertices.Contains(a) && edge.Vertices.Contains(b))
+                {
+                    return edge;
+                }
+            }
+            return null;
+        }
+
+        private void MergeNeighborTriangles(Grid grid)
+        {
+            if (NeighborTriangles.Count != 2) return;
+            foreach (var neighbor in NeighborTriangles)
+            {
+                foreach (var edge in neighbor.Edges)
+                {
+                    if (edge != this)
+                    {
+                        edge.NeighborTriangles.Remove(neighbor);
+                    }
+                }
+            }
+            var triangleA = NeighborTriangles.First();
+            var triangleB = NeighborTriangles.Last();
+            var quad=triangleA.MergeNeighborTriangles(triangleB, grid);
+            grid.Quads.Add(quad);
+            grid.Edges.Remove(this);
+            grid.Mids.Remove(Mid);
+        }
+
+        public static void RandomlyMergeTriangles(Grid grid)
+        {
+            var edges=new List<Edge>(grid.Edges);
+            ShuffleList(edges);
+            foreach (var edge in edges)
+            {
+                if (edge.NeighborTriangles.Count == 2)
+                {
+                    edge.MergeNeighborTriangles(grid);
+                }
+            }
+        }
+
+        private static void ShuffleList<T>(List<T> list)
+        {
+            Random rng = new Random();
+            int n = list.Count;
+            while (n > 1)
+            {
+                n--;
+                int k = rng.Next(n + 1);
+                (list[k], list[n]) = (list[n], list[k]);
+            }
+        }
+    }
+}
