@@ -13,11 +13,17 @@ namespace WFC
     {
         public Queue<Slot> resetSlots = new();
         private HashSet<Slot> InvolvedSlots = new();
+        private PostWFCSystem postWFCSystem;
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();
 
         private Stack<Slot> PropageteStack = new Stack<Slot>();
+
+        private void Awake()
+        {
+            postWFCSystem = GetComponent<PostWFCSystem>();
+        }
 
         public void WFC()
         {
@@ -58,8 +64,6 @@ namespace WFC
                     ? 1
                     : -1);
 
-
-            Debug.Log(needCollapseSlots.Count);
             while (needCollapseSlots.Count > 0)
             {
                 var collapsingSlot = GetCollapsingSlot();
@@ -157,6 +161,8 @@ namespace WFC
             }
 
             InvolvedSlots.Clear();
+            
+            postWFCSystem.PostProcess();
         }
     }
 }

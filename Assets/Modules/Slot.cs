@@ -18,9 +18,10 @@ namespace Modules
         private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
         public SubQuadCube SubQuadCube;
         private GameObject _module;
-        private GridGenerator _gridGen;
+        private static GridGenerator _gridGen;
         private string _baseName;
-        private WaveFunctionCollapse _waveFunctionCollapse;
+        private static WaveFunctionCollapse _waveFunctionCollapse;
+
 
         private void Awake()
         {
@@ -33,7 +34,12 @@ namespace Modules
             _waveFunctionCollapse = GetComponentInParent<WorldMaster>().waveFunctionCollapse;
         }
 
-        public void Initialize(SubQuadCube subQuadCube)
+        private void OnDestroy()
+        {
+            _gridGen.GetGrid().RoofTops.Remove(this);
+        }
+
+        public void Initialize(SubQuadCube subQuadCube, CubeState state = CubeState.NoneSpecific)
         {
             SubQuadCube = subQuadCube;
             transform.position = SubQuadCube.CenterPosition;
@@ -44,12 +50,13 @@ namespace Modules
                 possibleSocketsAllDir.Add(new HashSet<string>());
             }
 
-            ReSetPossibleModules();
+            ReSetPossibleModules(state);
         }
 
-        public void ReSetPossibleModules()
+        public void ReSetPossibleModules(CubeState state = CubeState.NoneSpecific)
         {
-            GetAllPossibleModules();
+            GetAllPossibleModules(state);
+
             if (ALLPossibleModules.Count <= 0)
             {
                 throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
@@ -63,8 +70,10 @@ namespace Modules
         }
 
 
-        private void GetAllPossibleModules()
+        private void GetAllPossibleModules(CubeState state = CubeState.NoneSpecific)
         {
+            SubQuadCube.StateChange(state);
+
             switch (SubQuadCube.state)
             {
                 case CubeState.Normal:
@@ -95,11 +104,27 @@ namespace Modules
 
         public void Collapse()
         {
-            SpecialProcess();
+            // SpecialProcess();
             var selectedIndex = realPossibleIndices.Last();
-            Debug.Log(name + "模块从" + realPossibleIndices.Count + "种可能性坍缩为: " + ALLPossibleModules[selectedIndex]);
+            // Debug.Log(name + "模块从" + realPossibleIndices.Count + "种可能性坍缩为: " + ALLPossibleModules[selectedIndex]);
             realPossibleIndices.Clear();
             realPossibleIndices.Add(selectedIndex);
+
+            if (SubQuadCube.state == CubeState.Normal)
+            {
+                bool flag = false;
+                foreach (var socket in ALLPossibleModules[selectedIndex].Sockets)
+                {
+                    if (socket == "b" || socket == "c" || socket == "e")
+                    {
+                        flag = true;
+                        break;
+                    }
+                }
+
+                if (flag) _gridGen.GetGrid().RoofTops.Add(this);
+                else _gridGen.GetGrid().RoofTops.Remove(this);
+            }
         }
 
         private void SpecialProcess()
@@ -129,8 +154,10 @@ namespace Modules
                     }
                     else s += "a";
                 }
+
                 if (!tmp.Add(s)) shouldDelete.Add(i);
             }
+
             for (int i = shouldDelete.Count - 1; i >= 0; i--)
             {
                 realPossibleIndices.RemoveAt(shouldDelete[i]);

@@ -359,6 +359,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47608773f90908640b901b62f9effd2a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  activeMaterial: {fileID: 2100000, guid: 643eb1a7d470043448970ddfbaa6080e, type: 2}
+  inactiveMaterial: {fileID: 2100000, guid: 950ebf1a43fe46a458e01b3b67366b6a, type: 2}
 --- !u!1 &483803935
 GameObject:
   m_ObjectHideFlags: 0
@@ -369,6 +371,7 @@ GameObject:
   m_Component:
   - component: {fileID: 483803936}
   - component: {fileID: 483803937}
+  - component: {fileID: 483803938}
   m_Layer: 0
   m_Name: MapInitializeSys
   m_TagString: Untagged
@@ -403,8 +406,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71ac520844f650d4d872c50637ea5c53, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  radius: 10
-  height: 5
+  radius: 25
+  height: 6
+  holeCount: 2
+  holeWidth: 5
+  holeHeight: 3
+--- !u!114 &483803938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 483803935}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfaaf85f4bf55e34d9852b89718ba9f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  zoneBorderThreshold: 2.1
+  zoneInnerThreshold: 2.2
+  houseProbability: 0.3
+  foundationProbability: 0
+  centerRadius: 2
+  noiseFreq: 0.09
+  noiseAmplitude: 2
+  valueOffset: 0.6
 --- !u!1 &705507993
 GameObject:
   m_ObjectHideFlags: 0
@@ -630,6 +656,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 10
   rotateSpeed: 10
+--- !u!1 &1277619416
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1277619417}
+  m_Layer: 0
+  m_Name: EnemyGenerator
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1277619417
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1277619416}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1843246342}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1532081846
 GameObject:
   m_ObjectHideFlags: 0
@@ -659,11 +716,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2424d5fdb9161f148a0ca30d8d6ebe96, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  radius: 10
-  cellSize: 2
+  radius: 20
+  cellSize: 2.5
   relaxTimes: 120
   cellHeight: 1
-  height: 20
+  height: 8
   moduleLibrary: {fileID: 11400000, guid: bfbf124ea5413ce469a0d913882c0c34, type: 2}
   wallModuleLibrary: {fileID: 11400000, guid: e6afb7603f2e4804ca12fb3e2b838981, type: 2}
   brokenModuleLibrary: {fileID: 11400000, guid: 0443d9a14c2fd5f468c27bb146918f0c, type: 2}
@@ -778,6 +835,7 @@ Transform:
   - {fileID: 32860514}
   - {fileID: 1552655102}
   - {fileID: 483803936}
+  - {fileID: 1277619417}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2003693234

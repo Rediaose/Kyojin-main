@@ -117,6 +117,11 @@ namespace GridGen
 
         public void UpdateBit(CubeState state = CubeState.NoneSpecific)
         {
+            if (state == CubeState.Wall)
+            {
+                this.state = CubeState.Wall;
+            }
+            
             byte result = 0;
             ActiveVerticesCount = 0;
             for (int i = 0; i < VertexYs.Length; i++)
@@ -138,13 +143,12 @@ namespace GridGen
 
         private void UpdateSlot(CubeState state = CubeState.NoneSpecific)
         {
-            StateChange(state);
             if (!Slot)
             {
                 if (Bit != 0 && Bit != 255)
                 {
                     Slot = new GameObject("Slot", typeof(Slot)).GetComponent<Slot>();
-                    Slot.Initialize(this);
+                    Slot.Initialize(this,state);
                 }
             }
             else
@@ -156,14 +160,14 @@ namespace GridGen
                 }
                 else
                 {
-                    Slot.ReSetPossibleModules();
+                    Slot.ReSetPossibleModules(state);
                 }
             }
         }
-        
-        private void StateChange(CubeState cubeState)
+
+        public void StateChange(CubeState cubeState)
         {
-            if (cubeState != CubeState.NoneSpecific)
+            if (cubeState != CubeState.NoneSpecific && state != CubeState.Wall)
             {
                 state = cubeState;
                 return;

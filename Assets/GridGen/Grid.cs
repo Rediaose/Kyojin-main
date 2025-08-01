@@ -24,6 +24,9 @@ namespace GridGen
         public readonly List<Quad> Quads = new List<Quad>();
         public readonly List<SubQuad> SubQuads = new List<SubQuad>();
         
+        //重点要关注的几种模块
+        public readonly HashSet<Slot> RoofTops= new HashSet<Slot>();
+        
 
         public Grid(int radius, int height, float cellSize, float cellHeight, int relaxTimes)
         {

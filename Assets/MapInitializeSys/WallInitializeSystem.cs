@@ -38,11 +38,6 @@ namespace MapInitializeSys
             GenerateWall();
         }
 
-        // Update is called once per frame
-        void Update()
-        {
-        }
-
         private void GenerateWall()
         {
             _grid = _gridGen.GetGrid();
@@ -51,7 +46,7 @@ namespace MapInitializeSys
             var involvedVertices = new List<Vertex>();
             foreach (var vertex in _grid.Vertices)
             {
-                if (Mathf.Abs(vertex.CurrPlanePosition.sqrMagnitude - sqrRadius) < 4 * radius)
+                if (Mathf.Abs(vertex.CurrPlanePosition.sqrMagnitude - sqrRadius) < 2 * radius)
                 {
                     involvedVertices.Add(vertex);
                     foreach (var vertexY in vertex.VertexYs)
