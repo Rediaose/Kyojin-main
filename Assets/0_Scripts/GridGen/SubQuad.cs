@@ -162,6 +162,21 @@ namespace _0_Scripts.GridGen
                     Slot.ReSetPossibleModules(state);
                 }
             }
+            if (IsPossibleGarden()) GridGenerator.Instance.GetGrid().PossibleGardens.Add(Slot);
+            else GridGenerator.Instance.GetGrid().PossibleGardens.Remove(Slot);
+        }
+        
+        private bool IsPossibleGarden()
+        {
+            if (State == CubeState.Normal)
+            {
+                if (Bit is 15 or 31 or 143 or 79 or 47 or 207 or 111 or 63 or 159 or 239 or 223 or 191 or 127)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public void StateChange(CubeState cubeState)

@@ -100,21 +100,24 @@ namespace _0_Scripts.Modules
             realPossibleIndices.Clear();
             realPossibleIndices.Add(selectedIndex);
 
+            if (IsRoofTop()) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
+            else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
+        }
+
+        private bool IsRoofTop()
+        {
             if (SubQuadCube.State == CubeState.Normal)
             {
-                bool flag = false;
-                foreach (var socket in ALLPossibleModules[selectedIndex].Sockets)
+                foreach (var socket in ALLPossibleModules[0].Sockets)
                 {
                     if (socket == "b" || socket == "c" || socket == "e")
                     {
-                        flag = true;
-                        break;
+                        return true;
                     }
                 }
-
-                if (flag) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
-                else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
             }
+
+            return false;
         }
 
         private void SpecialProcess()

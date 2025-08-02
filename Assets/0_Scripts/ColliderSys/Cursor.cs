@@ -1,19 +1,23 @@
+using _0_Scripts.BaseClass;
 using _0_Scripts.GridGen;
+using _0_Scripts.ProductionSys;
 using UnityEngine;
 using Grid = _0_Scripts.GridGen.Grid;
 
 namespace _0_Scripts.ColliderSys
 {
-    public class Cursor : MonoBehaviour
+    public class Cursor : SingletonMono<Cursor>
     {
         public Material activeMaterial;
         public Material inactiveMaterial;
+        public bool canCreate = false;
 
         private MeshFilter _meshFilter;
         private MeshRenderer _meshRenderer;
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             transform.localScale = new Vector3(1.1f, 1.1f, 1.1f);
             _meshFilter = GetComponent<MeshFilter>();
             _meshRenderer = GetComponent<MeshRenderer>();
@@ -46,12 +50,26 @@ namespace _0_Scripts.ColliderSys
                     transform.position -= Vector3.up * (Grid.CellHeight * 0.1f);
                 }
             }
+        }
 
-            if (!target.CanActivate && _meshRenderer.sharedMaterial != inactiveMaterial)
+        public void UpdateState(VertexY target)
+        {
+            if (ProductionManager.Instance == null)
+            {
+                Debug.LogWarning("ProductionManager.Instance is null");
+            }
+            if(target== null)
+            {
+                Debug.LogWarning("Target VertexY is null");
+            }
+            
+            canCreate = ProductionManager.Instance.productionValue < target.Vertex.Price ? false : target.CanActivate;
+
+            if (!canCreate && _meshRenderer.sharedMaterial != inactiveMaterial)
             {
                 _meshRenderer.sharedMaterial = inactiveMaterial;
             }
-            else if (target.CanActivate && _meshRenderer.sharedMaterial != activeMaterial)
+            else if (canCreate && _meshRenderer.sharedMaterial != activeMaterial)
             {
                 _meshRenderer.sharedMaterial = activeMaterial;
             }

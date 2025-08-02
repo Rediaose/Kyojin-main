@@ -8,6 +8,7 @@ namespace _0_Scripts.GridGen
     public class Vertex
     {
         public CubeCoord CubeCoord;
+        public int Price;
         public Vector3 CurrPlanePosition;
         public Vector3 Offset = Vector3.zero;
         public int Index;
@@ -33,12 +34,18 @@ namespace _0_Scripts.GridGen
                 return angleB.CompareTo(angleA);
             });
         }
+
+        public void CalculatePrice()
+        {
+            Price = (int)Mathf.Max(CubeCoord.Q, CubeCoord.R, CubeCoord.S) / 10 + 1;
+            Price *= 100;
+        }
     }
 
 //生成对应的六边形坐标的工具类
     public class CubeCoord
     {
-        private readonly float Q, R, S;
+        public readonly float Q, R, S;
         public readonly Vector3 PlanePosition;
 
         private CubeCoord(float q, float r, float s)
@@ -131,6 +138,7 @@ namespace _0_Scripts.GridGen
         {
             CubeCoord = cubeCoord;
             CurrPlanePosition = cubeCoord.PlanePosition;
+            CalculatePrice();
         }
 
         public static List<VertexHex> Hex()
@@ -157,6 +165,7 @@ namespace _0_Scripts.GridGen
         {
             CubeCoord = CalculateMidPointCubeCoord(edge);
             CurrPlanePosition = CubeCoord.PlanePosition;
+            CalculatePrice();
         }
 
         // 计算Edge中点的CubeCoord
@@ -179,6 +188,7 @@ namespace _0_Scripts.GridGen
         {
             CubeCoord = CalculateTriangleCenter(triangle);
             CurrPlanePosition = CubeCoord.PlanePosition;
+            CalculatePrice();
         }
 
         // 计算三角形中心的CubeCoord
@@ -195,6 +205,7 @@ namespace _0_Scripts.GridGen
         {
             CubeCoord = CalculateQuadCenter(quad);
             CurrPlanePosition = CubeCoord.PlanePosition;
+            CalculatePrice();
         }
 
         // 计算四边形中心的CubeCoord
@@ -239,6 +250,7 @@ namespace _0_Scripts.GridGen
                     Debug.Log("顶点" + Name + "不能被激活");
                     return;
                 }
+
                 _isActive = value;
             }
         }

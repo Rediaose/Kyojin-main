@@ -1,4 +1,5 @@
 using _0_Scripts.GridGen;
+using _0_Scripts.ProductionSys;
 using _0_Scripts.WFC;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,7 +21,6 @@ namespace _0_Scripts.ColliderSys
         private RayHitType _hitType;
         [SerializeField] private LayerMask clickerLayerMask;
         [SerializeField] private float raycastRange = 100f;
-        [SerializeField] private Cursor cursor;
 
         private VertexY _targetVertexY;
         private VertexY _preTargetVertexY;
@@ -29,7 +29,6 @@ namespace _0_Scripts.ColliderSys
 
         private void Awake()
         {
-
             _playerInputActions = new PlayerInputActions();
             _playerInputActions.Build.Enable();
             _playerInputActions.Build.Add.performed += Add;
@@ -47,8 +46,9 @@ namespace _0_Scripts.ColliderSys
             if (_preSelectedVertexY != _selectedVertexY ||
                 _preTargetVertexY != _targetVertexY)
             {
-                cursor.UpdateCursor(_hit, _hitType, _selectedVertexY, _targetVertexY);
+                Cursor.Instance.UpdateCursor(_hit, _hitType, _selectedVertexY, _targetVertexY);
             }
+            Cursor.Instance.UpdateState(_targetVertexY);
         }
 
         private void FindTarget()
@@ -118,8 +118,10 @@ namespace _0_Scripts.ColliderSys
 
         private void Add(InputAction.CallbackContext context)
         {
-            if (_targetVertexY == null || !_targetVertexY.CanActivate || _targetVertexY.IsActive) return;
+            if (_targetVertexY == null || !_targetVertexY.CanActivate || _targetVertexY.IsActive ||
+                !Cursor.Instance.canCreate) return;
 
+            ProductionManager.Instance.productionValue -= _targetVertexY.Vertex.Price;
             _targetVertexY.FlipActive();
             SlotColliderSystem.Instance.CreateSlotCollider(_targetVertexY);
             WaveFunctionCollapse.Instance.WFC();
