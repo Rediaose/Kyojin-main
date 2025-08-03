@@ -157,6 +157,8 @@ namespace _0_Scripts.GridGen
                 if (Bit is 0 or 255)
                 {
                     GridGenerator.Instance.GetGrid().RoofTops.Remove(Slot);
+                    GridGenerator.Instance.GetGrid().RoofPlatforms.Remove(Slot);
+                    GridGenerator.Instance.GetGrid().NormalModules.Remove(Slot);
                     Object.Destroy(Slot.gameObject);
                     Resources.UnloadUnusedAssets();
                 }
@@ -195,6 +197,8 @@ namespace _0_Scripts.GridGen
             {
                 State = CubeState.Normal;
             }
+
+            if (State == CubeState.Normal && Slot) GridGenerator.Instance.GetGrid().NormalModules.Add(Slot);
         }
 
         public bool IsActive()

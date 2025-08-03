@@ -103,6 +103,9 @@ namespace _0_Scripts.Modules
 
             if (IsRoofTop()) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
             else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
+            
+            if (IsRoofPlatform()) GridGenerator.Instance.GetGrid().RoofPlatforms.Add(this);
+            else GridGenerator.Instance.GetGrid().RoofPlatforms.Remove(this);
 
             // Debug.Log($"{name}模块从{realPossibleIndices.Count}种可能性坍缩为: {ALLPossibleModules[selectedIndex]}，此时屋顶数量为: {GridGenerator.Instance.GetGrid().RoofTops.Count}");
         }
@@ -120,6 +123,18 @@ namespace _0_Scripts.Modules
                 }
             }
 
+            return false;
+        }
+
+        private bool IsRoofPlatform()
+        {
+            if (SubQuadCube.State == CubeState.Normal)
+            {
+                if(ALLPossibleModules[realPossibleIndices[0]].Mesh.name=="00001111_eeeeaa")
+                {
+                    return true;
+                }
+            }
             return false;
         }
 

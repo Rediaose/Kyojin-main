@@ -11,6 +11,7 @@ namespace _0_Scripts.InputSys
         private Vector3 _moveInput;
         private Vector2 _rotateInput;
         private bool _isRotating = false;
+        private float _pitch = 0f;
 
         private void Awake()
         {
@@ -39,21 +40,29 @@ namespace _0_Scripts.InputSys
             Vector3 horizontalRight = transform.right - Vector3.Project(transform.right, Vector3.up);
             transform.position +=
                 (horizontalForward * horizonMoveDirection.z + horizontalRight * horizonMoveDirection.x +
-                 Vector3.up * _moveInput.y * 0.5f) *
-                speed * Time.deltaTime;
+                 Vector3.up * (_moveInput.y * 0.5f)) * (speed * Time.deltaTime);
             ;
         }
+
 
         public void Rotate()
         {
             if (_isRotating && _rotateInput != Vector2.zero)
             {
                 float horizontal = _rotateInput.x * rotateSpeed * Time.deltaTime;
-                // float vertical = _rotateInput.y * rotateSpeed * 0.5f * Time.deltaTime;
+                float vertical = _rotateInput.y * rotateSpeed * 0.2f * Time.deltaTime;
 
+                // 水平旋转绕Y轴
                 transform.Rotate(Vector3.up, horizontal, Space.World);
-                // transform.Rotate(Vector3.right, vertical, Space.World);
+
+                // 限制俯仰角，避免翻车
+                _pitch -= vertical;
+                _pitch = Mathf.Clamp(_pitch, -30f, 80f);
+
+                Vector3 currentEuler = transform.eulerAngles;
+                transform.eulerAngles = new Vector3(_pitch, currentEuler.y, 0f); // 可选：z清0防止斜着歪
             }
         }
+
     }
 }
