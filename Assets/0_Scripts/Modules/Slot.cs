@@ -18,6 +18,7 @@ namespace _0_Scripts.Modules
         public SubQuadCube SubQuadCube;
         private GameObject _module;
         private string _baseName;
+        public Material[] materials;
 
 
         private void Awake()
@@ -88,6 +89,7 @@ namespace _0_Scripts.Modules
             _module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
             _module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
             _module.GetComponent<MeshRenderer>().materials = module.materials;
+            materials = module.materials;
             _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
             _module.layer = LayerMask.NameToLayer("ModuleCollider");
         }
@@ -96,19 +98,20 @@ namespace _0_Scripts.Modules
         {
             // SpecialProcess();
             var selectedIndex = realPossibleIndices.Last();
-            // Debug.Log(name + "模块从" + realPossibleIndices.Count + "种可能性坍缩为: " + ALLPossibleModules[selectedIndex]);
             realPossibleIndices.Clear();
             realPossibleIndices.Add(selectedIndex);
 
             if (IsRoofTop()) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
             else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
+
+            // Debug.Log($"{name}模块从{realPossibleIndices.Count}种可能性坍缩为: {ALLPossibleModules[selectedIndex]}，此时屋顶数量为: {GridGenerator.Instance.GetGrid().RoofTops.Count}");
         }
 
         private bool IsRoofTop()
         {
             if (SubQuadCube.State == CubeState.Normal)
             {
-                foreach (var socket in ALLPossibleModules[0].Sockets)
+                foreach (var socket in ALLPossibleModules[realPossibleIndices[0]].Sockets)
                 {
                     if (socket == "b" || socket == "c" || socket == "e")
                     {

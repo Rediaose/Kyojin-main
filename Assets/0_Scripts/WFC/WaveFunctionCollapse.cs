@@ -12,6 +12,7 @@ namespace _0_Scripts.WFC
     {
         public Queue<Slot> resetSlots = new();
         private HashSet<Slot> InvolvedSlots = new();
+        public bool isDelete = false;
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();

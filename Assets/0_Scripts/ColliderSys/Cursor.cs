@@ -54,13 +54,11 @@ namespace _0_Scripts.ColliderSys
 
         public void UpdateState(VertexY target)
         {
-            if (ProductionManager.Instance == null)
-            {
-                Debug.LogWarning("ProductionManager.Instance is null");
-            }
             if(target== null)
             {
+                canCreate = false;
                 Debug.LogWarning("Target VertexY is null");
+                return;
             }
             
             canCreate = ProductionManager.Instance.productionValue < target.Vertex.Price ? false : target.CanActivate;

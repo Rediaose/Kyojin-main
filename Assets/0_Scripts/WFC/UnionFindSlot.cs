@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using _0_Scripts.Modules;
 
 namespace _0_Scripts.WFC
@@ -10,6 +12,14 @@ namespace _0_Scripts.WFC
         private Dictionary<Slot, int> _count = new(); // 每个集合中合法 Slot 的数量
         private HashSet<Slot> _invalidRoots = new(); // 含有非法 Slot 的集合根
         
+        private Dictionary<String,int> _gardenArea = new Dictionary<String, int>
+        {
+            { "11101111", 1 },
+            { "11001111", 2 },
+            { "00011111", 3 },
+            { "00001111", 4 }
+        };
+
         public Dictionary<Slot, int> Count => _count;
 
         public UnionFindSlot(List<Slot> validSlots)
@@ -18,7 +28,7 @@ namespace _0_Scripts.WFC
             foreach (var slot in validSlots)
             {
                 _parent[slot] = slot;
-                _count[slot] = 1;
+                _count[slot] = _gardenArea[slot.ALLPossibleModules[0].Mesh.name.Substring(0,8)];
             }
         }
 
@@ -43,6 +53,7 @@ namespace _0_Scripts.WFC
             {
                 _parent[x] = Find(_parent[x]);
             }
+
             return _parent[x];
         }
 
@@ -77,18 +88,38 @@ namespace _0_Scripts.WFC
         }
 
         // 获取所有有效集合的合法Slot数量
-        public List<int> GetValidSetSizes()
+        public (Dictionary<Slot, int>, Dictionary<Slot, int>) GetSetSizes()
         {
-            var result = new List<int>();
+            var validResult = new Dictionary<Slot, int>();
+            var invalidResult = new Dictionary<Slot, int>();
             foreach (var kvp in _count)
             {
                 var root = kvp.Key;
-                if (!_invalidRoots.Contains(root))
+                if (_invalidRoots.Contains(root))
                 {
-                    result.Add(kvp.Value);
+                    invalidResult[root] = kvp.Value;
+                }
+                else
+                {
+                    validResult[root] = kvp.Value;
                 }
             }
-            return result;
+
+            return (validResult,invalidResult);
+        }
+
+        public Dictionary<Slot, int> GetGardenSlots()
+        {
+            var res = new Dictionary<Slot, int>();
+            
+            foreach (var kvp in _parent.ToArray())
+            {
+                var root = Find(kvp.Key);
+                if (_invalidRoots.Contains(root)) continue;
+                res[kvp.Key] = _count[root];
+            }
+
+            return res;
         }
     }
 }

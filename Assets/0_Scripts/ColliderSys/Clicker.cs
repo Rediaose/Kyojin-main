@@ -48,6 +48,7 @@ namespace _0_Scripts.ColliderSys
             {
                 Cursor.Instance.UpdateCursor(_hit, _hitType, _selectedVertexY, _targetVertexY);
             }
+
             Cursor.Instance.UpdateState(_targetVertexY);
         }
 
@@ -121,6 +122,7 @@ namespace _0_Scripts.ColliderSys
             if (_targetVertexY == null || !_targetVertexY.CanActivate || _targetVertexY.IsActive ||
                 !Cursor.Instance.canCreate) return;
 
+            WaveFunctionCollapse.Instance.isDelete = false;
             ProductionManager.Instance.productionValue -= _targetVertexY.Vertex.Price;
             _targetVertexY.FlipActive();
             SlotColliderSystem.Instance.CreateSlotCollider(_targetVertexY);
@@ -131,6 +133,7 @@ namespace _0_Scripts.ColliderSys
         {
             if (_selectedVertexY != null && _selectedVertexY.IsActive)
             {
+                WaveFunctionCollapse.Instance.isDelete = true;
                 _selectedVertexY.FlipActive();
                 SlotColliderSystem.Instance.DestroyCollider(_selectedVertexY);
                 WaveFunctionCollapse.Instance.WFC();

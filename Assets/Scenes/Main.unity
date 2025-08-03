@@ -217,7 +217,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 72
   raycastRange: 100
-  cursor: {fileID: 354815159}
 --- !u!1 &42950273
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,6 +509,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   activeMaterial: {fileID: 2100000, guid: 643eb1a7d470043448970ddfbaa6080e, type: 2}
   inactiveMaterial: {fileID: 2100000, guid: 950ebf1a43fe46a458e01b3b67366b6a, type: 2}
+  canCreate: 0
 --- !u!1 &483803935
 GameObject:
   m_ObjectHideFlags: 0
@@ -855,8 +855,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 80, y: -25}
-  m_SizeDelta: {x: 99.65, y: 0}
+  m_AnchoredPosition: {x: 80, y: -20}
+  m_SizeDelta: {x: 99.649994, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &784021622
 MonoBehaviour:
@@ -1163,6 +1163,7 @@ MonoBehaviour:
   moduleLibrary: {fileID: 11400000, guid: bfbf124ea5413ce469a0d913882c0c34, type: 2}
   wallModuleLibrary: {fileID: 11400000, guid: e6afb7603f2e4804ca12fb3e2b838981, type: 2}
   brokenModuleLibrary: {fileID: 11400000, guid: 0443d9a14c2fd5f468c27bb146918f0c, type: 2}
+  gardenLibrary: {fileID: 11400000, guid: 5d93d141164852a4f9837ce2bc068ebf, type: 2}
 --- !u!4 &1532081848
 Transform:
   m_ObjectHideFlags: 0
@@ -1223,6 +1224,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ee0e63e87adfb7d4b9b5a4a9c525530a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  isDelete: 0
   needCollapseSlots: []
 --- !u!114 &1552655104
 MonoBehaviour:

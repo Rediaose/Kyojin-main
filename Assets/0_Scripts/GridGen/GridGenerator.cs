@@ -14,6 +14,7 @@ namespace _0_Scripts.GridGen
         [SerializeField] public ModuleLibrary moduleLibrary;
         [SerializeField] public ModuleLibrary wallModuleLibrary;
         [SerializeField] public ModuleLibrary brokenModuleLibrary;
+        [SerializeField] public ModuleLibrary gardenLibrary;
 
         private Grid _grid;
 
@@ -25,6 +26,7 @@ namespace _0_Scripts.GridGen
             moduleLibrary = Instantiate(moduleLibrary);
             wallModuleLibrary = Instantiate(wallModuleLibrary);
             brokenModuleLibrary = Instantiate(brokenModuleLibrary);
+            gardenLibrary = Instantiate(gardenLibrary);
         }
 
         public Grid GetGrid()

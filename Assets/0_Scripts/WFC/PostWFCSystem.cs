@@ -11,9 +11,19 @@ namespace _0_Scripts.WFC
 {
     public class PostWFCSystem : SingletonMono<PostWFCSystem>
     {
+        private Dictionary<Slot, int> _gardenSlots = new Dictionary<Slot, int>();
+
+        private static Dictionary<String, int> _roofTopArea = new Dictionary<String, int>
+        {
+            { "00001000", 1 },
+            { "00001100", 2 },
+            { "00001110", 3 },
+            { "00001111", 4 }
+        };
+
         public void PostProcess()
         {
-            // GenerateGarden();
+            GenerateGarden();
             GetRoofTopsProduction();
         }
 
@@ -30,13 +40,44 @@ namespace _0_Scripts.WFC
                 }
             }
 
-            // 获取所有有效集合的大小（只包含合法 slot）
-            List<int> validSizes = uf.GetValidSetSizes();
+            // 获取所有有效集合的大小
+            var (validSizes, invalidSizes) = uf.GetSetSizes();
 
-            foreach (var kvp in uf.Count)
+            foreach (var kvp in validSizes)
             {
+                var slot = kvp.Key;
                 Debug.Log($"有效集合根节点：{kvp.Key.name} 有效集合大小：{kvp.Value}");
+                slot.UpdateModule(GridGenerator.Instance.gardenLibrary.GetModules(slot.SubQuadCube.Bit)[0]);
             }
+
+            foreach (var kvp in invalidSizes)
+            {
+                Debug.Log($"无效集合根节点：{kvp.Key.name} 无效集合大小：{kvp.Value}");
+            }
+
+            var currGardenSlots = uf.GetGardenSlots();
+            foreach (var (slot, _) in currGardenSlots)
+            {
+                var module = GridGenerator.Instance.gardenLibrary.GetModules(slot.SubQuadCube.Bit)[0];
+                if (slot.materials != module.materials)
+                    slot.UpdateModule(module);
+            }
+
+            //对新增的花园模块进行处理
+            foreach (var slot in currGardenSlots.Keys.Except(_gardenSlots.Keys))
+            {
+                slot.SubQuadCube.SubQuad.population += currGardenSlots[slot];
+            }
+
+            //对移除的花园模块进行处理
+            foreach (var (slot, oldSize) in _gardenSlots.Except(currGardenSlots))
+            {
+                slot.SubQuadCube.SubQuad.population -= oldSize;
+                if (currGardenSlots.TryGetValue(slot, out int newSize))
+                    slot.SubQuadCube.SubQuad.population += newSize;
+            }
+
+            _gardenSlots = currGardenSlots;
         }
 
         private void GetRoofTopsProduction()
@@ -46,7 +87,10 @@ namespace _0_Scripts.WFC
             ProductionManager.Instance.productionRate = 0;
             foreach (var roofTop in grid.RoofTops)
             {
-                ProductionManager.Instance.productionRate += 0.1f + 0.05f * roofTop.SubQuadCube.Y;
+                var roofTopArea = _roofTopArea[roofTop.ALLPossibleModules[0].Mesh.name.Substring(0, 8)];
+                ProductionManager.Instance.productionRate += (0.1f + 0.05f * roofTop.SubQuadCube.Y) *
+                    (Mathf.Sqrt(roofTop.SubQuadCube.SubQuad.population) *
+                        0.5f + 1) * roofTopArea / 4 * 5;
             }
         }
 
@@ -71,12 +115,12 @@ namespace _0_Scripts.WFC
             {
                 indices[i] = (indices[i] + module.Rotation) % 4;
             }
-            
+
             var result = new List<Slot>();
             foreach (var index in indices)
             {
-                if(slot.SubQuadCube.NeighborCubes[index].Slot)
-                    result.Add(slot);
+                if (slot.SubQuadCube.NeighborCubes[index].Slot)
+                    result.Add(slot.SubQuadCube.NeighborCubes[index].Slot);
             }
 
             return result;

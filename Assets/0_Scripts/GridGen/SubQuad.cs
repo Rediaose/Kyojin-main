@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using _0_Scripts.Modules;
+using _0_Scripts.WFC;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -14,6 +15,8 @@ namespace _0_Scripts.GridGen
         public readonly Vertex[] Vertices = new Vertex[4];
         public List<SubQuadCube> SubQuadCubes = new List<SubQuadCube>();
         public SubQuad[] NeighborSubQuads = new SubQuad[4];
+        public int population = 0;
+
 
         public SubQuad(VertexHex a, VertexMid b, VertexCenter c, VertexMid d, Grid grid)
         {
@@ -162,10 +165,11 @@ namespace _0_Scripts.GridGen
                     Slot.ReSetPossibleModules(state);
                 }
             }
+
             if (IsPossibleGarden()) GridGenerator.Instance.GetGrid().PossibleGardens.Add(Slot);
             else GridGenerator.Instance.GetGrid().PossibleGardens.Remove(Slot);
         }
-        
+
         private bool IsPossibleGarden()
         {
             if (State == CubeState.Normal)
@@ -187,7 +191,7 @@ namespace _0_Scripts.GridGen
                 return;
             }
 
-            if (State == CubeState.Broken)
+            if (State == CubeState.Broken && !WaveFunctionCollapse.Instance.isDelete)
             {
                 State = CubeState.Normal;
             }
