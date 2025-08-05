@@ -14,10 +14,10 @@ TagManager:
   - SlotCollider
   - ModuleCollider
   - Enemy
-  - 
-  - 
-  - 
-  - 
+  - Minion
+  - Building
+  - Wall
+  - BrokenBuilding
   - 
   - 
   - 

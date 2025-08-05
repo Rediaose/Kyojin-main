@@ -37,14 +37,14 @@ namespace _0_Scripts.ColliderSys
                     triangles = triangles
                 };
                 var groundColliderQuad = new GameObject("GroundQuadCollider" + grid.SubQuads.IndexOf(subQuad),
-                    typeof(MeshCollider), typeof(GroundColliderQuad), typeof(MeshFilter), typeof(MeshRenderer));
+                    typeof(MeshCollider), typeof(GroundColliderQuad));
                 groundColliderQuad.transform.SetParent(transform);
                 groundColliderQuad.transform.localPosition += Vector3.up * 0.5f * Grid.CellHeight;
                 groundColliderQuad.GetComponent<MeshCollider>().sharedMesh = mesh;
-                groundColliderQuad.GetComponent<MeshFilter>().mesh = mesh;
+                // groundColliderQuad.GetComponent<MeshFilter>().mesh = mesh;
                 groundColliderQuad.GetComponent<GroundColliderQuad>().SubQuad = subQuad;
                 groundColliderQuad.layer = LayerMask.NameToLayer("GroundCollider");
-                groundColliderQuad.GetComponent<MeshRenderer>().material = material;
+                // groundColliderQuad.GetComponent<MeshRenderer>().material = material;
             }
         }
     }

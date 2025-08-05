@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using _0_Scripts.GridGen;
+using _0_Scripts.Minion;
 using _0_Scripts.WFC;
+using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Grid = _0_Scripts.GridGen.Grid;
+using Object = UnityEngine.Object;
 
 namespace _0_Scripts.Modules
 {
@@ -17,6 +20,7 @@ namespace _0_Scripts.Modules
         private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
         public SubQuadCube SubQuadCube;
         private GameObject _module;
+        public GameObject attachedMinion;
         private string _baseName;
         public Material[] materials;
 
@@ -28,6 +32,11 @@ namespace _0_Scripts.Modules
             _module.transform.localPosition = Vector3.zero;
 
             transform.SetParent(GridGenerator.Instance.transform);
+        }
+
+        private void OnDestroy()
+        {
+            SlotManager.Instance.Unregister(transform);
         }
 
         public void Initialize(SubQuadCube subQuadCube, CubeState state = CubeState.NoneSpecific)
@@ -69,6 +78,11 @@ namespace _0_Scripts.Modules
             {
                 case CubeState.Normal:
                     ALLPossibleModules = GridGenerator.Instance.moduleLibrary.GetModules(SubQuadCube.Bit);
+                    if (SubQuadCube.Y <= 3)
+                    {
+                        SlotManager.Instance.Register(transform);
+                    }
+
                     break;
                 case CubeState.Broken:
                     ALLPossibleModules = GridGenerator.Instance.brokenModuleLibrary.GetModules(SubQuadCube.Bit);
@@ -81,6 +95,9 @@ namespace _0_Scripts.Modules
 
         public void UpdateModule(Module module)
         {
+            var oldModuleName = _module.name;
+            var oldMaterials = _module.GetComponent<MeshRenderer>().materials;
+
             _module.name = module.ToString();
             _module.GetComponent<MeshFilter>().mesh = module.Mesh;
             FlipModule(_module.GetComponent<MeshFilter>().mesh, module.Flip);
@@ -92,6 +109,52 @@ namespace _0_Scripts.Modules
             materials = module.materials;
             _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
             _module.layer = LayerMask.NameToLayer("ModuleCollider");
+            if (oldModuleName != module.ToString() || oldMaterials != module.materials)
+            {
+                // Debug.Log($"{name}上原来的{oldModuleName}模块变成了{_module.name}模块");
+                TryGenerateMinion();
+            }
+
+            // if (SubQuadCube.State == CubeState.Wall || SubQuadCube.State == CubeState.Broken)
+            // {
+            //     var modifier = _module.AddComponent<NavMeshModifier>();
+            //     modifier.overrideArea = true;
+            //     modifier.area = 1; // 不可通行区域
+            // }
+
+            if (SubQuadCube.State == CubeState.Wall)
+            {
+                _module.layer = LayerMask.NameToLayer("Wall");
+                NavMeshController.Instance.ScheduleRebuildNavMesh();
+            }
+            else if (SubQuadCube.State == CubeState.Normal)
+            {
+                _module.layer = LayerMask.NameToLayer("Building");
+            }
+            else if (SubQuadCube.State == CubeState.Broken)
+            {
+                _module.layer = LayerMask.NameToLayer("BrokenBuilding");
+                NavMeshController.Instance.ScheduleRebuildNavMesh();
+            }
+        }
+
+        private void TryGenerateMinion()
+        {
+            if (attachedMinion)
+            {
+                // Debug.Log($"销毁了原本的{name}上的物体");
+                Destroy(attachedMinion);
+                Resources.UnloadUnusedAssets();
+            }
+
+            if (IsRoofPlatform())
+            {
+                MinionGenSystem.Instance.GenerateCannon(this);
+            }
+            else if (IsWallEdge())
+            {
+                MinionGenSystem.Instance.GenerateArcher(this);
+            }
         }
 
         public void Collapse()
@@ -103,9 +166,6 @@ namespace _0_Scripts.Modules
 
             if (IsRoofTop()) GridGenerator.Instance.GetGrid().RoofTops.Add(this);
             else GridGenerator.Instance.GetGrid().RoofTops.Remove(this);
-            
-            if (IsRoofPlatform()) GridGenerator.Instance.GetGrid().RoofPlatforms.Add(this);
-            else GridGenerator.Instance.GetGrid().RoofPlatforms.Remove(this);
 
             // Debug.Log($"{name}模块从{realPossibleIndices.Count}种可能性坍缩为: {ALLPossibleModules[selectedIndex]}，此时屋顶数量为: {GridGenerator.Instance.GetGrid().RoofTops.Count}");
         }
@@ -130,49 +190,30 @@ namespace _0_Scripts.Modules
         {
             if (SubQuadCube.State == CubeState.Normal)
             {
-                if(ALLPossibleModules[realPossibleIndices[0]].Mesh.name=="00001111_eeeeaa")
+                if (ALLPossibleModules[realPossibleIndices[0]].Mesh.name == "00001111_eeeeaa")
                 {
                     return true;
                 }
             }
+
             return false;
         }
 
-        private void SpecialProcess()
+        private bool IsWallEdge()
         {
-            if (
-                ALLPossibleModules[0].Mesh.name == "00001111" ||
-                ALLPossibleModules[0].Mesh.name == "00011111" ||
-                ALLPossibleModules[0].Mesh.name == "11001111"
-            )
+            if (SubQuadCube.State == CubeState.Normal)
             {
-                DeleteDualModule();
-            }
-        }
-
-        private void DeleteDualModule()
-        {
-            var tmp = new HashSet<String>();
-            var shouldDelete = new List<int>();
-            for (int i = 0; i < realPossibleIndices.Count; i++)
-            {
-                var s = "";
-                foreach (var ch in ALLPossibleModules[realPossibleIndices[i]].Sockets)
+                var meshName = _module.GetComponent<MeshFilter>().mesh.name;
+                meshName = meshName.Substring(0, meshName.Length - 9);
+                //考虑取消在整的城墙平面上生成弓箭手的功能
+                if ( /*meshName == "00001111" ||*/
+                    meshName == "00001110" || meshName == "00001100" || meshName == "00001000")
                 {
-                    if (ch != "i")
-                    {
-                        s += ch;
-                    }
-                    else s += "a";
+                    return true;
                 }
-
-                if (!tmp.Add(s)) shouldDelete.Add(i);
             }
 
-            for (int i = shouldDelete.Count - 1; i >= 0; i--)
-            {
-                realPossibleIndices.RemoveAt(shouldDelete[i]);
-            }
+            return false;
         }
 
         private void RotateModule(Mesh mesh, int rotation)
@@ -311,6 +352,64 @@ namespace _0_Scripts.Modules
             Gizmos.DrawLine(vertices[1], vertices[5]);
             Gizmos.DrawLine(vertices[2], vertices[6]);
             Gizmos.DrawLine(vertices[3], vertices[7]);
+        }
+
+        public Vector3 GetMinionLocalPos()
+        {
+            if (IsRoofPlatform())
+            {
+                return Vector3.up * Grid.CellHeight * 0.5f;
+            }
+
+            var meshName = ALLPossibleModules[realPossibleIndices[0]].Mesh.name;
+            switch (meshName)
+            {
+                case "00001111":
+                    return Vector3.zero;
+                case "00001110":
+                {
+                    //返回激活的三个点的重心坐标
+                    var pos = Vector3.zero;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (SubQuadCube.VertexYs[i + 4].IsActive)
+                            pos += SubQuadCube.VertexYs[i + 4].WorldPosition;
+                    }
+
+                    return pos / 3 - transform.position + Vector3.up * Grid.CellHeight * 0.5f;
+                }
+                case "00001100":
+                {
+                    //返回激活的三边中点的重心坐标
+                    var pos = Vector3.zero;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (SubQuadCube.VertexYs[i + 4].IsActive || SubQuadCube.VertexYs[(i + 1) % 4 + 4].IsActive)
+                        {
+                            pos += (SubQuadCube.VertexYs[i + 4].WorldPosition +
+                                    SubQuadCube.VertexYs[(i + 1) % 4 + 4].WorldPosition) * 0.5f;
+                        }
+                    }
+
+                    return pos / 3 - transform.position + Vector3.up * Grid.CellHeight * 0.5f;
+                }
+                case "00001000":
+                {
+                    //返回激活的两边中点的中点坐标
+                    var pos = Vector3.zero;
+                    for (int i = 0; i < 4; i++)
+                    {
+                        if (SubQuadCube.VertexYs[i + 4].IsActive || SubQuadCube.VertexYs[(i + 1) % 4 + 4].IsActive)
+                        {
+                            pos += (SubQuadCube.VertexYs[i + 4].WorldPosition +
+                                    SubQuadCube.VertexYs[(i + 1) % 4 + 4].WorldPosition) * 0.5f;
+                        }
+                    }
+
+                    return pos / 2 - transform.position + Vector3.up * Grid.CellHeight * 0.5f;
+                }
+                default: return Vector3.negativeInfinity; // 返回一个无效位置
+            }
         }
     }
 }

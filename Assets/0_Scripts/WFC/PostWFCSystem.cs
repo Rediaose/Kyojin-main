@@ -90,7 +90,7 @@ namespace _0_Scripts.WFC
                 var roofTopArea = _roofTopArea[roofTop.ALLPossibleModules[0].Mesh.name.Substring(0, 8)];
                 ProductionManager.Instance.productionRate += (0.1f + 0.05f * roofTop.SubQuadCube.Y) *
                     (Mathf.Sqrt(roofTop.SubQuadCube.SubQuad.population) *
-                        0.5f + 1) * roofTopArea / 4 * 5;
+                        0.5f + 1) * roofTopArea / 4 * 10;
             }
         }
 

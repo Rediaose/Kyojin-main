@@ -26,21 +26,24 @@ namespace _0_Scripts.MapInitializeSys
             var centerSubQuadCubes = new HashSet<SubQuadCube>();
             var xOffset = Random.value;
             var yOffset = Random.value;
-            foreach (var vertex in  grid.Vertices)
+            foreach (var vertex in grid.Vertices)
             {
                 if (vertex.CurrPlanePosition.sqrMagnitude < centerRadius * centerRadius)
                 {
                     for (int i = 1; i <= 3; i++)
                     {
                         vertex.VertexYs[i].IsActive = true;
-                        SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[i]);
+                        if (vertex.VertexYs[i].IsActive)
+                            SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[i]);
                         foreach (var subQuadCube in vertex.VertexYs[i].SubQuadCubes)
                         {
                             centerSubQuadCubes.Add(subQuadCube);
                         }
                     }
+
                     continue;
                 }
+
                 float noiseValue = Mathf.PerlinNoise(
                     vertex.CurrPlanePosition.x * noiseFreq + xOffset,
                     vertex.CurrPlanePosition.z * noiseFreq + yOffset
@@ -50,7 +53,8 @@ namespace _0_Scripts.MapInitializeSys
                     if (Random.value < foundationProbability)
                     {
                         vertex.VertexYs[1].IsActive = true;
-                        SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[1]);
+                        if (vertex.VertexYs[1].IsActive)
+                            SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[1]);
                         foreach (var subQuadCube in vertex.VertexYs[1].SubQuadCubes)
                         {
                             involvedSubQuadCubes.Add(subQuadCube);
@@ -60,7 +64,8 @@ namespace _0_Scripts.MapInitializeSys
                 else if (noiseValue > zoneBorderThreshold)
                 {
                     vertex.VertexYs[1].IsActive = true;
-                    SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[1]);
+                    if (vertex.VertexYs[1].IsActive)
+                        SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[1]);
                     foreach (var subQuadCube in vertex.VertexYs[1].SubQuadCubes)
                     {
                         involvedSubQuadCubes.Add(subQuadCube);
@@ -69,7 +74,8 @@ namespace _0_Scripts.MapInitializeSys
                     if (Random.value < houseProbability)
                     {
                         vertex.VertexYs[2].IsActive = true;
-                        SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[2]);
+                        if (vertex.VertexYs[2].IsActive)
+                            SlotColliderSystem.Instance.CreateSlotCollider(vertex.VertexYs[2]);
                         foreach (var subQuadCube in vertex.VertexYs[2].SubQuadCubes)
                         {
                             involvedSubQuadCubes.Add(subQuadCube);
@@ -82,7 +88,7 @@ namespace _0_Scripts.MapInitializeSys
             {
                 subQuadCube.UpdateBit(CubeState.Broken);
             }
-            
+
             foreach (var subQuadCube in centerSubQuadCubes)
             {
                 subQuadCube.UpdateBit();

@@ -157,8 +157,6 @@ namespace _0_Scripts.GridGen
                 if (Bit is 0 or 255)
                 {
                     GridGenerator.Instance.GetGrid().RoofTops.Remove(Slot);
-                    GridGenerator.Instance.GetGrid().RoofPlatforms.Remove(Slot);
-                    GridGenerator.Instance.GetGrid().NormalModules.Remove(Slot);
                     Object.Destroy(Slot.gameObject);
                     Resources.UnloadUnusedAssets();
                 }
@@ -196,9 +194,8 @@ namespace _0_Scripts.GridGen
             if (State == CubeState.Broken && !WaveFunctionCollapse.Instance.isDelete)
             {
                 State = CubeState.Normal;
+                NavMeshController.Instance.ScheduleRebuildNavMesh();
             }
-
-            if (State == CubeState.Normal && Slot) GridGenerator.Instance.GetGrid().NormalModules.Add(Slot);
         }
 
         public bool IsActive()

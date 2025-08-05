@@ -11,7 +11,7 @@ namespace _0_Scripts.InputSys
         private Vector3 _moveInput;
         private Vector2 _rotateInput;
         private bool _isRotating = false;
-        private float _pitch = 0f;
+        private float _pitch;
 
         private void Awake()
         {
@@ -23,6 +23,7 @@ namespace _0_Scripts.InputSys
             _playerInputActions.Build.Rotate.canceled += ctx => _rotateInput = Vector2.zero;
             _playerInputActions.Build.TryRotate.performed += ctx => _isRotating = true;
             _playerInputActions.Build.TryRotate.canceled += ctx => _isRotating = false;
+            _pitch = transform.localEulerAngles.x;
         }
 
         private void Update()
@@ -63,6 +64,5 @@ namespace _0_Scripts.InputSys
                 transform.eulerAngles = new Vector3(_pitch, currentEuler.y, 0f); // 可选：z清0防止斜着歪
             }
         }
-
     }
 }

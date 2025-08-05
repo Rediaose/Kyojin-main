@@ -1,5 +1,6 @@
 using System;
 using _0_Scripts.BaseClass;
+using _0_Scripts.GridGen;
 using _0_Scripts.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -23,12 +24,18 @@ namespace _0_Scripts.ProductionSys
         void Update()
         {
             _productionTimer += Time.deltaTime;
-            if (_productionTimer >= 1f)
+            if (_productionTimer >= 1)
             {
                 productionValue += productionRate;
-                _productionTimer -= 1f;
+                _productionTimer -= 1;
                 OnProductionValueChanged?.Invoke(productionValue, productionRate);
             }
+        }
+
+        public void Build(VertexY targetVertexY)
+        {
+            productionValue -= targetVertexY.Vertex.Price;
+            OnProductionValueChanged?.Invoke(productionValue, productionRate);
         }
     }
 }

@@ -123,7 +123,7 @@ namespace _0_Scripts.ColliderSys
                 !Cursor.Instance.canCreate) return;
 
             WaveFunctionCollapse.Instance.isDelete = false;
-            ProductionManager.Instance.productionValue -= _targetVertexY.Vertex.Price;
+            ProductionManager.Instance.Build(_targetVertexY);
             _targetVertexY.FlipActive();
             SlotColliderSystem.Instance.CreateSlotCollider(_targetVertexY);
             WaveFunctionCollapse.Instance.WFC();

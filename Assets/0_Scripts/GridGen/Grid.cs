@@ -25,9 +25,7 @@ namespace _0_Scripts.GridGen
         
         //重点要关注的几种模块
         public readonly HashSet<Slot> RoofTops= new HashSet<Slot>();
-        public readonly HashSet<Slot> RoofPlatforms= new HashSet<Slot>();
         public readonly HashSet<Slot> PossibleGardens = new HashSet<Slot>();
-        public readonly HashSet<Slot> NormalModules = new HashSet<Slot>();
         
 
         public Grid(int radius, int height, float cellSize, float cellHeight, int relaxTimes)
