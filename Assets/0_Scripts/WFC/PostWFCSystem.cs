@@ -46,13 +46,13 @@ namespace _0_Scripts.WFC
             foreach (var kvp in validSizes)
             {
                 var slot = kvp.Key;
-                Debug.Log($"有效集合根节点：{kvp.Key.name} 有效集合大小：{kvp.Value}");
+                // Debug.Log($"有效集合根节点：{kvp.Key.name} 有效集合大小：{kvp.Value}");
                 slot.UpdateModule(GridGenerator.Instance.gardenLibrary.GetModules(slot.SubQuadCube.Bit)[0]);
             }
 
             foreach (var kvp in invalidSizes)
             {
-                Debug.Log($"无效集合根节点：{kvp.Key.name} 无效集合大小：{kvp.Value}");
+                // Debug.Log($"无效集合根节点：{kvp.Key.name} 无效集合大小：{kvp.Value}");
             }
 
             var currGardenSlots = uf.GetGardenSlots();

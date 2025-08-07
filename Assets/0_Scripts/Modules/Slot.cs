@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using _0_Scripts.ColliderSys;
 using _0_Scripts.GridGen;
 using _0_Scripts.Minion;
 using _0_Scripts.WFC;
@@ -23,6 +24,7 @@ namespace _0_Scripts.Modules
         public GameObject attachedMinion;
         private string _baseName;
         public Material[] materials;
+        public int hp = 2;
 
 
         private void Awake()
@@ -36,7 +38,7 @@ namespace _0_Scripts.Modules
 
         private void OnDestroy()
         {
-            SlotManager.Instance.Unregister(transform);
+            SlotManager.Instance.Unregister(this);
         }
 
         public void Initialize(SubQuadCube subQuadCube, CubeState state = CubeState.NoneSpecific)
@@ -80,7 +82,7 @@ namespace _0_Scripts.Modules
                     ALLPossibleModules = GridGenerator.Instance.moduleLibrary.GetModules(SubQuadCube.Bit);
                     if (SubQuadCube.Y <= 3)
                     {
-                        SlotManager.Instance.Register(transform);
+                        SlotManager.Instance.Register(this);
                     }
 
                     break;
@@ -144,7 +146,7 @@ namespace _0_Scripts.Modules
             {
                 // Debug.Log($"销毁了原本的{name}上的物体");
                 Destroy(attachedMinion);
-                Resources.UnloadUnusedAssets();
+                // Resources.UnloadUnusedAssets();
             }
 
             if (IsRoofPlatform())
@@ -409,6 +411,26 @@ namespace _0_Scripts.Modules
                     return pos / 2 - transform.position + Vector3.up * Grid.CellHeight * 0.5f;
                 }
                 default: return Vector3.negativeInfinity; // 返回一个无效位置
+            }
+        }
+
+        public void TakeDamage(int amount)
+        {
+            hp -= amount;
+            if (hp <= 0)
+            {
+                foreach (var vertexY in SubQuadCube.VertexYs)
+                {
+                    if (!vertexY.IsActive) continue;
+                    WaveFunctionCollapse.Instance.isDelete = true;
+                    vertexY.IsActive = false;
+                    SlotColliderSystem.Instance.DestroyCollider(vertexY);
+                    
+                    foreach (var cube in vertexY.SubQuadCubes) // 假设有这个列表
+                    {
+                        CubeUpdateManager.Instance.MarkForUpdate(cube);
+                    }
+                }
             }
         }
     }

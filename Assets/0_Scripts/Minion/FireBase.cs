@@ -12,7 +12,7 @@ namespace _0_Scripts.Minion
 
         private void Awake()
         {
-            Debug.Log($"{transform.name}于{Time.time}被生成");
+            // Debug.Log($"{transform.name}于{Time.time}被生成");
         }
 
         //Minion只会和敌人发生Trigger 所以只要发生就可以直接将其加入目标列表
@@ -50,6 +50,7 @@ namespace _0_Scripts.Minion
         {
             Transform nearest = null;
             float minDist = float.MaxValue;
+            targetsInRange.RemoveAll(t=> t == null); // 清理空引用
             foreach (var target in targetsInRange)
             {
                 if (!target) continue;

@@ -1,15 +1,16 @@
 using System.Collections.Generic;
 using _0_Scripts.BaseClass;
+using _0_Scripts.GridGen;
 using UnityEngine;
 
 namespace _0_Scripts.Modules
 {
     public class SlotManager : SingletonMono<SlotManager>
     {
-        private HashSet<Transform> _slots = new HashSet<Transform>();
+        private HashSet<Slot> _slots = new HashSet<Slot>();
         
-        public void Register(Transform slot) => _slots.Add(slot);
-        public void Unregister(Transform slot) => _slots.Remove(slot);
+        public void Register(Slot slot) => _slots.Add(slot);
+        public void Unregister(Slot slot) => _slots.Remove(slot);
 
         public Transform GetNearestBuilding(Vector3 pos)
         {
@@ -20,14 +21,32 @@ namespace _0_Scripts.Modules
             foreach (var s in _slots)
             {
                 if (!s) continue;
-                float dist = Vector3.SqrMagnitude(s.position - pos);
+                float dist = Vector3.SqrMagnitude(s.transform.position - pos);
                 if (dist < minDist)
                 {
                     minDist = dist;
-                    nearest = s;
+                    nearest = s.transform;
                 }
             }
             return nearest;
+        }
+        
+        public IEnumerable<Slot> GetSlotsInRange(Vector3 center, float range)
+        {
+            float sqrRange = range * range;
+            foreach (var subQuad in GridGenerator.Instance.GetGrid().SubQuads)
+            {
+                if ((subQuad.GetCenterPosition() - center).sqrMagnitude < sqrRange)
+                {
+                    foreach (var subQuadCube in subQuad.SubQuadCubes)
+                    {
+                        if (subQuadCube.Slot != null)
+                        {
+                            yield return subQuadCube.Slot;
+                        }
+                    }
+                }
+            }
         }
     }
 }

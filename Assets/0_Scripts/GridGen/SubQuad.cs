@@ -158,7 +158,7 @@ namespace _0_Scripts.GridGen
                 {
                     GridGenerator.Instance.GetGrid().RoofTops.Remove(Slot);
                     Object.Destroy(Slot.gameObject);
-                    Resources.UnloadUnusedAssets();
+                    // Resources.UnloadUnusedAssets();
                 }
                 else
                 {

@@ -15,10 +15,10 @@ TagManager:
   - ModuleCollider
   - Enemy
   - Minion
-  - Building
+  - Plane
   - Wall
+  - Building
   - BrokenBuilding
-  - 
   - 
   - 
   - 

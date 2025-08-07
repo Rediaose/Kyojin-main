@@ -5,6 +5,8 @@ using _0_Scripts.BaseClass;
 using _0_Scripts.GridGen;
 using _0_Scripts.Modules;
 using UnityEngine;
+using Unity.Profiling;
+
 
 namespace _0_Scripts.WFC
 {
@@ -13,6 +15,9 @@ namespace _0_Scripts.WFC
         public Queue<Slot> resetSlots = new();
         private HashSet<Slot> InvolvedSlots = new();
         public bool isDelete = false;
+        private static readonly ProfilerMarker ResetMarker = new ProfilerMarker("Reset");
+        private static readonly ProfilerMarker CollapseAndPropagateMarker = new ProfilerMarker("CollapseAndPropagate");
+        private static readonly ProfilerMarker UpdateModuleMarker = new ProfilerMarker("UpdateModule");
 
         //不能改成优先级队列 因为在遍历时每个Slot的可能性会发生变化
         public List<Slot> needCollapseSlots = new List<Slot>();
@@ -28,21 +33,24 @@ namespace _0_Scripts.WFC
 
         public void Reset()
         {
-            InvolvedSlots = resetSlots.ToHashSet();
-            while (resetSlots.Count > 0)
+            using (ResetMarker.Auto())
             {
-                Slot slot = resetSlots.Dequeue();
-                InvolvedSlots.Add(slot);
-
-                var neighborCubes = slot.SubQuadCube.NeighborCubes;
-                for (int i = 0; i < 6; i++)
+                InvolvedSlots = resetSlots.ToHashSet();
+                while (resetSlots.Count > 0)
                 {
-                    if (!slot.IsRealNeighbor(i)) continue;
-                    var neighborCube = neighborCubes[i];
-                    if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot) &&
-                        neighborCube.State != CubeState.Wall)
+                    Slot slot = resetSlots.Dequeue();
+                    InvolvedSlots.Add(slot);
+
+                    var neighborCubes = slot.SubQuadCube.NeighborCubes;
+                    for (int i = 0; i < 6; i++)
                     {
-                        neighborCube.Slot.ReSetPossibleModules();
+                        if (!slot.IsRealNeighbor(i)) continue;
+                        var neighborCube = neighborCubes[i];
+                        if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot) &&
+                            neighborCube.State != CubeState.Wall)
+                        {
+                            neighborCube.Slot.ReSetPossibleModules();
+                        }
                     }
                 }
             }
@@ -50,19 +58,22 @@ namespace _0_Scripts.WFC
 
         public void CollapseAndPropagate()
         {
-            needCollapseSlots = InvolvedSlots.ToList();
-
-            needCollapseSlots.Sort((a, b) =>
-                (a.transform.position.x + a.transform.position.y + a.transform.position.z) <
-                (b.transform.position.x + b.transform.position.y + b.transform.position.z)
-                    ? 1
-                    : -1);
-
-            while (needCollapseSlots.Count > 0)
+            using (CollapseAndPropagateMarker.Auto())
             {
-                var collapsingSlot = GetCollapsingSlot();
-                Collapse(collapsingSlot);
-                Propagate(collapsingSlot);
+                needCollapseSlots = InvolvedSlots.ToList();
+
+                needCollapseSlots.Sort((a, b) =>
+                    (a.transform.position.x + a.transform.position.y + a.transform.position.z) <
+                    (b.transform.position.x + b.transform.position.y + b.transform.position.z)
+                        ? 1
+                        : -1);
+
+                while (needCollapseSlots.Count > 0)
+                {
+                    var collapsingSlot = GetCollapsingSlot();
+                    Collapse(collapsingSlot);
+                    Propagate(collapsingSlot);
+                }
             }
         }
 
@@ -149,14 +160,15 @@ namespace _0_Scripts.WFC
 
         public void UpdateModule()
         {
-            foreach (var slot in InvolvedSlots)
+            using (UpdateModuleMarker.Auto())
             {
-                slot.UpdateModule(slot.ALLPossibleModules[slot.realPossibleIndices[0]]);
+                foreach (var slot in InvolvedSlots)
+                {
+                    slot.UpdateModule(slot.ALLPossibleModules[slot.realPossibleIndices[0]]);
+                }
+                InvolvedSlots.Clear();
+                PostWFCSystem.Instance.PostProcess();
             }
-
-            InvolvedSlots.Clear();
-            
-            PostWFCSystem.Instance.PostProcess();
         }
     }
 }

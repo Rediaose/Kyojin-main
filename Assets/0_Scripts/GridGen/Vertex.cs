@@ -247,7 +247,7 @@ namespace _0_Scripts.GridGen
             {
                 if (CanActivate == false)
                 {
-                    Debug.Log("顶点" + Name + "不能被激活");
+                    // Debug.Log("顶点" + Name + "不能被激活");
                     return;
                 }
 

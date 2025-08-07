@@ -22,7 +22,7 @@ namespace _0_Scripts.Minion
         {
             if (!ShouldSpawnMinion(targetSlot.transform.position+Vector3.up, 0.4f)) return;
             GameObject minion = Instantiate(archerPrefab, targetSlot.transform);
-            minion.transform.localPosition = targetSlot.GetMinionLocalPos() + Vector3.up * archerHeight * 0.5f;
+            minion.transform.localPosition = targetSlot.GetMinionLocalPos() + Vector3.up * (archerHeight * 0.5f);
             float randomY = Random.Range(0f, 360f);
             minion.transform.localRotation = Quaternion.Euler(0f, randomY, 0f);
             minion.name = "ArcherMinion";
@@ -33,7 +33,7 @@ namespace _0_Scripts.Minion
         {
             if (!ShouldSpawnMinion(targetSlot.transform.position, 0.6f)) return;
             GameObject minion = Instantiate(cannonPrefab, targetSlot.transform);
-            minion.transform.localPosition = targetSlot.GetMinionLocalPos() + Vector3.up * cannonHeight * 0.5f;
+            minion.transform.localPosition = targetSlot.GetMinionLocalPos() + Vector3.up * (cannonHeight * 0.5f);
             float randomY = Random.Range(0f, 360f);
             minion.transform.localRotation = Quaternion.Euler(0f, randomY, 0f);
             minion.name = "CannonMinion";

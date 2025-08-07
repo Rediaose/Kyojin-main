@@ -57,7 +57,9 @@ namespace _0_Scripts.ColliderSys
 
         public void DestroyCollider(VertexY vertexY)
         {
-            Destroy(transform.Find(GetSlotColliderName(vertexY)).gameObject);
+            var trans = transform.Find(GetSlotColliderName(vertexY));
+            if (trans == null) return;
+            Destroy(trans.gameObject);
             Resources.UnloadUnusedAssets();
         }
     }
