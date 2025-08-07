@@ -148,7 +148,7 @@ namespace _0_Scripts.GridGen
             {
                 if (Bit != 0 && Bit != 255)
                 {
-                    Slot = new GameObject("Slot", typeof(Slot)).GetComponent<Slot>();
+                    Slot = SlotPool.Instance.GetSlot();
                     Slot.Initialize(this, state);
                 }
             }
@@ -157,8 +157,8 @@ namespace _0_Scripts.GridGen
                 if (Bit is 0 or 255)
                 {
                     GridGenerator.Instance.GetGrid().RoofTops.Remove(Slot);
-                    Object.Destroy(Slot.gameObject);
-                    // Resources.UnloadUnusedAssets();
+                    SlotPool.Instance.ReturnToPool(Slot);
+                    Slot = null;
                 }
                 else
                 {

@@ -5,12 +5,10 @@ using _0_Scripts.ColliderSys;
 using _0_Scripts.GridGen;
 using _0_Scripts.Minion;
 using _0_Scripts.WFC;
-using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Grid = _0_Scripts.GridGen.Grid;
-using Object = UnityEngine.Object;
 
 namespace _0_Scripts.Modules
 {
@@ -20,7 +18,7 @@ namespace _0_Scripts.Modules
         public List<int> realPossibleIndices;
         private List<HashSet<String>> possibleSocketsAllDir = new List<HashSet<string>>(6);
         public SubQuadCube SubQuadCube;
-        private GameObject _module;
+        [SerializeField] private GameObject module;
         public GameObject attachedMinion;
         private string _baseName;
         public Material[] materials;
@@ -29,16 +27,12 @@ namespace _0_Scripts.Modules
 
         private void Awake()
         {
-            _module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
-            _module.transform.SetParent(transform);
-            _module.transform.localPosition = Vector3.zero;
-
             transform.SetParent(GridGenerator.Instance.transform);
         }
 
         private void OnDestroy()
         {
-            SlotManager.Instance.Unregister(this);
+            
         }
 
         public void Initialize(SubQuadCube subQuadCube, CubeState state = CubeState.NoneSpecific)
@@ -97,20 +91,20 @@ namespace _0_Scripts.Modules
 
         public void UpdateModule(Module module)
         {
-            var oldModuleName = _module.name;
-            var oldMaterials = _module.GetComponent<MeshRenderer>().materials;
+            var oldModuleName = this.module.name;
+            var oldMaterials = this.module.GetComponent<MeshRenderer>().materials;
 
-            _module.name = module.ToString();
-            _module.GetComponent<MeshFilter>().mesh = module.Mesh;
-            FlipModule(_module.GetComponent<MeshFilter>().mesh, module.Flip);
-            RotateModule(_module.GetComponent<MeshFilter>().mesh, module.Rotation);
-            DeformModule(_module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
-            _module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
-            _module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
-            _module.GetComponent<MeshRenderer>().materials = module.materials;
+            this.module.name = module.ToString();
+            this.module.GetComponent<MeshFilter>().mesh = module.Mesh;
+            FlipModule(this.module.GetComponent<MeshFilter>().mesh, module.Flip);
+            RotateModule(this.module.GetComponent<MeshFilter>().mesh, module.Rotation);
+            DeformModule(this.module.GetComponent<MeshFilter>().mesh, SubQuadCube.SubQuad);
+            this.module.GetComponent<MeshFilter>().mesh.RecalculateNormals();
+            this.module.GetComponent<MeshFilter>().mesh.RecalculateBounds();
+            this.module.GetComponent<MeshRenderer>().materials = module.materials;
             materials = module.materials;
-            _module.GetComponent<MeshCollider>().sharedMesh = _module.GetComponent<MeshFilter>().mesh;
-            _module.layer = LayerMask.NameToLayer("ModuleCollider");
+            this.module.GetComponent<MeshCollider>().sharedMesh = this.module.GetComponent<MeshFilter>().mesh;
+            this.module.layer = LayerMask.NameToLayer("ModuleCollider");
             if (oldModuleName != module.ToString() || oldMaterials != module.materials)
             {
                 // Debug.Log($"{name}上原来的{oldModuleName}模块变成了{_module.name}模块");
@@ -126,16 +120,16 @@ namespace _0_Scripts.Modules
 
             if (SubQuadCube.State == CubeState.Wall)
             {
-                _module.layer = LayerMask.NameToLayer("Wall");
+                this.module.layer = LayerMask.NameToLayer("Wall");
                 NavMeshController.Instance.ScheduleRebuildNavMesh();
             }
             else if (SubQuadCube.State == CubeState.Normal)
             {
-                _module.layer = LayerMask.NameToLayer("Building");
+                this.module.layer = LayerMask.NameToLayer("Building");
             }
             else if (SubQuadCube.State == CubeState.Broken)
             {
-                _module.layer = LayerMask.NameToLayer("BrokenBuilding");
+                this.module.layer = LayerMask.NameToLayer("BrokenBuilding");
                 NavMeshController.Instance.ScheduleRebuildNavMesh();
             }
         }
@@ -205,7 +199,7 @@ namespace _0_Scripts.Modules
         {
             if (SubQuadCube.State == CubeState.Normal)
             {
-                var meshName = _module.GetComponent<MeshFilter>().mesh.name;
+                var meshName = module.GetComponent<MeshFilter>().mesh.name;
                 meshName = meshName.Substring(0, meshName.Length - 9);
                 //考虑取消在整的城墙平面上生成弓箭手的功能
                 if ( /*meshName == "00001111" ||*/
@@ -432,6 +426,44 @@ namespace _0_Scripts.Modules
                     }
                 }
             }
+        }
+        
+        public void ResetForPool()
+        {
+            // 清除单位
+            if (attachedMinion != null)
+            {
+                Destroy(attachedMinion);
+                attachedMinion = null;
+            }
+
+            // 清除 module 相关状态
+            if (module != null)
+            {
+                var meshFilter = module.GetComponent<MeshFilter>();
+                if (meshFilter != null) meshFilter.mesh = null;
+
+                var meshCollider = module.GetComponent<MeshCollider>();
+                if (meshCollider != null) meshCollider.sharedMesh = null;
+            }
+
+            // 清除状态字段
+            hp = 2;
+            SubQuadCube = null;
+            ALLPossibleModules?.Clear();
+            realPossibleIndices?.Clear();
+            for (int i = 0; i < possibleSocketsAllDir.Count; i++)
+                possibleSocketsAllDir[i].Clear();
+
+            // 取消注册
+            SlotManager.Instance.Unregister(this);
+
+            // 重置 transform
+            transform.localPosition = Vector3.zero;
+            transform.localRotation = Quaternion.identity;
+            transform.localScale = Vector3.one;
+
+            gameObject.SetActive(false); // 你用对象池通常也会禁用对象
         }
     }
 }

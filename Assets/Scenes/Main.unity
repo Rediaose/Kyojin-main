@@ -1142,9 +1142,13 @@ PrefabInstance:
       propertyPath: m_Name
       value: Kyojin
       objectReference: {fileID: 0}
+    - target: {fileID: 1244282413015864, guid: 68de85264348ec44eb76a73865f41a0d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4772820246286104, guid: 68de85264348ec44eb76a73865f41a0d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -13.2
+      value: -7.97
       objectReference: {fileID: 0}
     - target: {fileID: 4772820246286104, guid: 68de85264348ec44eb76a73865f41a0d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -1152,7 +1156,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4772820246286104, guid: 68de85264348ec44eb76a73865f41a0d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -17.84
+      value: -12.25
       objectReference: {fileID: 0}
     - target: {fileID: 4772820246286104, guid: 68de85264348ec44eb76a73865f41a0d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1203,6 +1207,7 @@ GameObject:
   - component: {fileID: 1532081847}
   - component: {fileID: 1532081849}
   - component: {fileID: 1532081850}
+  - component: {fileID: 1532081851}
   m_Layer: 0
   m_Name: GridGenerator
   m_TagString: Untagged
@@ -1270,6 +1275,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b1e6ba93df884c84cb9f7041fc9a279f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1532081851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532081846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bff64ed0d2f1cfe4fb3f584bc90a3974, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  slotPrefab: {fileID: 2041570723370681389, guid: d23ad2e38145e9343b3755986f0ad6eb, type: 3}
 --- !u!1 &1552655101
 GameObject:
   m_ObjectHideFlags: 0
