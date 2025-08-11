@@ -49,10 +49,9 @@ public class LoadingController : MonoBehaviour
         SetProgress(1f, "请按任意键继续...");
         yield return null;
         
-        // 等待任意键按下
         while (!Input.anyKeyDown)
         {
-            yield return null; // 继续等待按键
+            yield return null;
         }
         op.allowSceneActivation = true;
     }

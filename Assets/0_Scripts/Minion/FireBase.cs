@@ -43,13 +43,11 @@ namespace _0_Scripts.Minion
 
         private void Update()
         {
-            // 更新冷却计时器
             if (cooldownTimer > 0)
             {
                 cooldownTimer -= Time.deltaTime;
             }
-
-            // 获取最近的目标
+            
             _currentTarget = GetNearestTarget();
 
             if (_currentTarget != null)
@@ -67,29 +65,26 @@ namespace _0_Scripts.Minion
                 _animator.SetTrigger("Attack");
             }
         }
-
-        // 转向敌人
+        
         protected bool TurnTowardsTarget(Transform target)
         {
             if (target == null) return false;
 
             Vector3 direction = target.position - trans.position;
-            direction.y = 0; // 保证只绕 Y 轴旋转
+            direction.y = 0;
 
             Quaternion targetRotation = Quaternion.LookRotation(direction);
             trans.rotation =
-                Quaternion.Slerp(trans.rotation, targetRotation, Time.deltaTime * turnSpeed); // 转向速度
-
-            // 判断是否已经接近目标方向
+                Quaternion.Slerp(trans.rotation, targetRotation, Time.deltaTime * turnSpeed);
+            
             return Quaternion.Angle(trans.rotation, targetRotation) < 5f; // 转向角度小于 5 度就认为完成
         }
-
-        // 获取最近的目标
+        
         public Transform GetNearestTarget()
         {
             Transform nearest = null;
             float minDist = float.MaxValue;
-            targetsInRange.RemoveAll(t => t == null); // 清理空引用
+            targetsInRange.RemoveAll(t => t == null);
             foreach (var target in targetsInRange)
             {
                 if (!target) continue;
@@ -116,7 +111,7 @@ namespace _0_Scripts.Minion
 
         private void DamageCurrentTarget()
         {
-            cooldownTimer = cooldownTime; // 重置冷却计时器
+            cooldownTimer = cooldownTime;
 
             var dmg = baseDamage * (1 + 0.5f * subQuadCube.Y) * (Mathf.Sqrt(subQuadCube.population) * 0.5f + 1);
 

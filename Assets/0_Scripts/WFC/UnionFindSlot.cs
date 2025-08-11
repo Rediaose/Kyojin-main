@@ -66,11 +66,9 @@ namespace _0_Scripts.WFC
 
             // 合并时判断是否涉及非法 Slot
             bool isInvalid = _invalidRoots.Contains(rootA) || _invalidRoots.Contains(rootB);
-
-            // 简单合并 rootB 到 rootA
+            
             _parent[rootB] = rootA;
-
-            // 合并合法数量
+            
             _count[rootA] = _count.GetValueOrDefault(rootA, 0) + _count.GetValueOrDefault(rootB, 0);
             _count.Remove(rootB);
 
@@ -79,15 +77,13 @@ namespace _0_Scripts.WFC
                 _invalidRoots.Add(rootA);
             }
         }
-
-        // 判断一个集合是否有效（无非法 slot）
+        
         public bool IsValidSet(Slot x)
         {
             Slot root = Find(x);
             return !_invalidRoots.Contains(root);
         }
-
-        // 获取所有有效集合的合法Slot数量
+        
         public (Dictionary<Slot, int>, Dictionary<Slot, int>) GetSetSizes()
         {
             var validResult = new Dictionary<Slot, int>();

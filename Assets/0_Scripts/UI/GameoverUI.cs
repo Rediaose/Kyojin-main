@@ -17,14 +17,10 @@ namespace _0_Scripts.UI
 
         private void Start()
         {
-            // 初始化时隐藏UI
             gameOverPanel.SetActive(false);
-
-            // 给按钮添加点击事件
             mainMenuButton.onClick.AddListener(GoToMainMenu);
         }
-
-        // 游戏结束时调用
+        
         public void ShowGameOver(bool isVictory)
         {
             gameOverPanel.SetActive(true);
@@ -50,17 +46,14 @@ namespace _0_Scripts.UI
             Time.timeScale = 1;
             cliker.SetActive(true);
         }
-
-        // 返回主界面
+        
         private void GoToMainMenu()
         {
-            // 假设主界面的Scene名称为"MainMenu"
             SceneManager.LoadScene("Scenes/Start");
         }
 
         private void Update()
         {
-            // 检测是否按下Esc键来显示游戏结束界面
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (gameOverPanel.activeSelf)

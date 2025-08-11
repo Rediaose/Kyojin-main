@@ -51,14 +51,13 @@ namespace _0_Scripts.Minion
         bool ShouldSpawnMinion(Vector3 worldPos, float possibility)
         {
             // Debug.Log($"尝试生成");
-            Vector3Int cellPos = Vector3Int.FloorToInt(worldPos); // 将 float 转为格子坐标
+            Vector3Int cellPos = Vector3Int.FloorToInt(worldPos);
             return Hash01(cellPos,0.1f) < possibility;
         }
 
         // 量化后稳定随机[0,1)
         public float Hash01(Vector3 pos, float cellSize = 1f)
         {
-            // 量化到网格
             int xi = Mathf.FloorToInt(pos.x / cellSize);
             int yi = Mathf.FloorToInt(pos.y / cellSize);
             int zi = Mathf.FloorToInt(pos.z / cellSize);

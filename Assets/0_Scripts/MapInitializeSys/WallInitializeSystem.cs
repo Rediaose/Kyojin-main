@@ -79,13 +79,8 @@ namespace _0_Scripts.MapInitializeSys
 
             for (int i = 0; i < holeCount; i++)
             {
-                // 基准角度：区间中点
                 float baseAngle = (i + 0.5f) * step;
-
-                // 加上随机微扰
                 float angle = baseAngle + Random.Range(-jitter, jitter);
-
-                // 保证角度在 [0, 360) 范围内
                 if (angle < 0) angle += 360f;
                 else if (angle >= 360f) angle -= 360f;
 
@@ -98,7 +93,7 @@ namespace _0_Scripts.MapInitializeSys
                 float minAngleDis = 180;
                 foreach (var holeAngle in holeCenterAngles)
                 {
-                    float diff = Mathf.Abs(holeAngle - angle) % 360; // 获取初始差值
+                    float diff = Mathf.Abs(holeAngle - angle) % 360;
                     diff = diff > 180 ? 360 - diff : diff; // 取较小的角度
                     if (diff < minAngleDis) minAngleDis = diff;
                 }

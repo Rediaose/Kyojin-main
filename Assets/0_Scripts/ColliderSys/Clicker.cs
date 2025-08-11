@@ -23,7 +23,7 @@ namespace _0_Scripts.ColliderSys
         private RayHitType _hitType;
         [SerializeField] private LayerMask clickerLayerMask;
         [SerializeField] private float raycastRange = 100f;
-        private bool _subscribed; // 防重复订阅（保险）
+        private bool _subscribed;
 
         private VertexY _targetVertexY;
         private VertexY _preTargetVertexY;
@@ -37,7 +37,6 @@ namespace _0_Scripts.ColliderSys
 
         private void OnEnable()
         {
-            // 订阅 + 开启
             if (_playerInputActions == null) _playerInputActions = new PlayerInputActions();
 
             var build = _playerInputActions.Build;
@@ -48,13 +47,11 @@ namespace _0_Scripts.ColliderSys
                 _subscribed = true;
             }
 
-            build.Enable(); // 只启用你需要的 ActionMap
-            // 如果你还有别的 Map，用到再 Enable
+            build.Enable();
         }
 
         private void OnDisable()
         {
-            // 退订 + 关闭，避免跨场景遗留回调
             if (_playerInputActions != null)
             {
                 var build = _playerInputActions.Build;
@@ -71,7 +68,6 @@ namespace _0_Scripts.ColliderSys
 
         private void OnDestroy()
         {
-            // 彻底释放生成类（它实现了 IDisposable）
             _playerInputActions?.Dispose();
             _playerInputActions = null;
         }

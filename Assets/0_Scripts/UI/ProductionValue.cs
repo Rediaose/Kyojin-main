@@ -22,10 +22,7 @@ namespace _0_Scripts.UI
 
         private void UpdateText(float productionValue, float productionRate)
         {
-            // 更新生产值文本
             productionValueText.text = $"{productionValue:F1}";
-
-            // 更新生产速率文本
             productionRateText.text = $"+{productionRate:F1}";
         }
     }

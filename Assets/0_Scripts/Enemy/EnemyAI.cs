@@ -9,15 +9,15 @@ namespace _0_Scripts.Enemy
     public class EnemyAI : MonoBehaviour
     {
         public float searchInterval = 1f;
-        public float attackInterval = 1.5f; // 每次攻击间隔秒数
-        private float _lastAttackTime = -Mathf.Infinity; // 上次攻击时间
+        public float attackInterval = 1.5f;
+        private float _lastAttackTime = -Mathf.Infinity;
         private Transform _currentTarget;
         private NavMeshAgent _agent;
         private Animator _animator;
-        public AudioClip bornAudioSource; // 出生音效
-        public AudioClip attackAudioSource; // 攻击音效
+        public AudioClip bornAudioSource;
+        public AudioClip attackAudioSource;
         public GameObject bulletPrefab;
-        public Transform firePoint; // 发射点
+        public Transform firePoint;
 
         private void Start()
         {
@@ -84,32 +84,16 @@ namespace _0_Scripts.Enemy
 
         private void DamageCurrentTarget()
         {
-            float damageRange = 2f; // 你希望伤害扩散的范围
-            float frontOffset = 0.5f; // 前方偏移量
+            float damageRange = 2f;
+            float frontOffset = 0.5f;
 
             foreach (var slot in SlotManager.Instance.GetSlotsInRange(
                          transform.position + transform.forward * frontOffset, damageRange))
             {
-                slot.TakeDamage(1); // 或 slot.OnAttacked() 等
+                slot.TakeDamage(1);
             }
 
             CubeUpdateManager.Instance.ProcessUpdates();
         }
-
-        // private void OnTriggerEnter(Collider other)
-        // {
-        //     if (other.gameObject.layer == LayerMask.NameToLayer("Building"))
-        //     {
-        //         _slotsInRange.Add(other.gameObject);
-        //     }
-        // }
-        //
-        // private void OnTriggerExit(Collider other)
-        // {
-        //     if (other.gameObject.layer == LayerMask.NameToLayer("Building"))
-        //     {
-        //         _slotsInRange.Remove(other.gameObject);
-        //     }
-        // }
     }
 }

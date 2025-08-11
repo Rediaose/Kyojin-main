@@ -36,11 +36,10 @@ namespace _0_Scripts.WFC
             {
                 foreach (var neighbor in GetValidNeighbors(slot))
                 {
-                    uf.Union(slot, neighbor); // 即使 neighbor 不在 validSlots 中也没关系
+                    uf.Union(slot, neighbor);
                 }
             }
-
-            // 获取所有有效集合的大小
+            
             var (validSizes, invalidSizes) = uf.GetSetSizes();
 
             foreach (var kvp in validSizes)

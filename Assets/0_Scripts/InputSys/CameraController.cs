@@ -56,7 +56,7 @@ namespace _0_Scripts.InputSys
                 // 水平旋转绕Y轴
                 transform.Rotate(Vector3.up, horizontal, Space.World);
 
-                // 限制俯仰角，避免翻车
+                // 限制俯仰角
                 _pitch -= vertical;
                 _pitch = Mathf.Clamp(_pitch, -30f, 80f);
 
