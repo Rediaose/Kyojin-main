@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 903218479630266992}
   - component: {fileID: -6363602354686814103}
   - component: {fileID: -6448877222956703021}
+  - component: {fileID: -4123075888140714299}
   m_Layer: 8
   m_Name: Kyojin
   m_TagString: Untagged
@@ -103,7 +104,7 @@ CapsuleCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
@@ -125,6 +126,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   searchInterval: 1
   attackInterval: 1.5
+  bornAudioSource: {fileID: 8300000, guid: 50565d187eef85748ad8c28842bfd14c, type: 3}
+  attackAudioSource: {fileID: 8300000, guid: aa44957b4f3e77e46a6da932c2b1299d, type: 3}
+  bulletPrefab: {fileID: 1060143184155828868, guid: 7c9d38e83c37fdb44b168607f39c6f29, type: 3}
+  firePoint: {fileID: 1612699178130985228}
 --- !u!195 &-6448877222956703021
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -135,18 +140,34 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: -1372625422
   m_Radius: 0.5
-  m_Speed: 2
+  m_Speed: 0.7
   m_Acceleration: 5
   avoidancePriority: 50
   m_AngularSpeed: 120
   m_StoppingDistance: 2
   m_AutoTraverseOffMeshLink: 0
-  m_AutoBraking: 1
+  m_AutoBraking: 0
   m_AutoRepath: 1
   m_Height: 2
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &-4123075888140714299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244282413015864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4db7d6e1fa3690c4798bfff294e20eca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  hp: 500
+  animator: {fileID: 95195274595298122}
+  deathSound: {fileID: 8300000, guid: 91deb08e94265b5468847e4259d061b2, type: 3}
+  neck: {fileID: 1612699178130985294}
 --- !u!1 &1612699178130492544
 GameObject:
   m_ObjectHideFlags: 0

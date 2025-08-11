@@ -15,7 +15,6 @@ namespace _0_Scripts.GridGen
         public readonly Vertex[] Vertices = new Vertex[4];
         public List<SubQuadCube> SubQuadCubes = new List<SubQuadCube>();
         public SubQuad[] NeighborSubQuads = new SubQuad[4];
-        public int population = 0;
 
 
         public SubQuad(VertexHex a, VertexMid b, VertexCenter c, VertexMid d, Grid grid)
@@ -79,6 +78,8 @@ namespace _0_Scripts.GridGen
         public readonly Vector3 CenterPosition;
         public int ActiveVerticesCount = 0;
         public CubeState State = CubeState.Normal;
+        public int population = 0;
+
 
         public SubQuadCube(SubQuad subQuad, int y)
         {

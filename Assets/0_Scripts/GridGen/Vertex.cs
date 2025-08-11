@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using _0_Scripts.Modules;
 using UnityEngine;
 
 namespace _0_Scripts.GridGen
@@ -37,7 +38,7 @@ namespace _0_Scripts.GridGen
 
         public void CalculatePrice()
         {
-            Price = (int)Mathf.Max(CubeCoord.Q, CubeCoord.R, CubeCoord.S) / 10 + 1;
+            Price = (int)(0.36f * CurrPlanePosition.magnitude) + 1;
             Price *= 100;
         }
     }
@@ -252,6 +253,17 @@ namespace _0_Scripts.GridGen
                 }
 
                 _isActive = value;
+                
+                //如果该顶点是城墙顶点 并且被取消激活了 那么就加入到破损城墙的列表中
+                if(WallManager.Instance.WallVertices.Contains(this)&& !_isActive)
+                {
+                    WallManager.Instance.Register(this);
+                }
+                //如果该顶点是城墙节点 并且被重新激活了 那么就从破损城墙的列表中移除
+                else if (WallManager.Instance.WallVertices.Contains(this) && _isActive)
+                {
+                    WallManager.Instance.Unregister(this);
+                }
             }
         }
 

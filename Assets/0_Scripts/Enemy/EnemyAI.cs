@@ -14,20 +14,22 @@ namespace _0_Scripts.Enemy
         private Transform _currentTarget;
         private NavMeshAgent _agent;
         private Animator _animator;
-
-        private readonly HashSet<GameObject> _slotsInRange = new HashSet<GameObject>();
+        public AudioClip bornAudioSource; // 出生音效
+        public AudioClip attackAudioSource; // 攻击音效
+        public GameObject bulletPrefab;
+        public Transform firePoint; // 发射点
 
         private void Start()
         {
             InvokeRepeating(nameof(SearchForTarget), 0f, searchInterval);
             _agent = GetComponent<NavMeshAgent>();
             _animator = GetComponent<Animator>();
+            SoundManager.Instance.PlaySound(bornAudioSource);
         }
 
         void SearchForTarget()
         {
             _currentTarget = SlotManager.Instance.GetNearestBuilding(transform.position);
-            
         }
 
         private void Update()
@@ -38,22 +40,20 @@ namespace _0_Scripts.Enemy
                 if (!_currentTarget) return;
             }
 
-            _slotsInRange.RemoveWhere(s=> s == null); // 清理空引用
-            bool isAttacking = _slotsInRange.Count > 0;
+            bool isAtDestination = (transform.position - _currentTarget.position).magnitude <= _agent.stoppingDistance;
+
             bool canAttack = Time.time - _lastAttackTime >= attackInterval;
 
-            if (isAttacking && canAttack)
+            if (isAtDestination && canAttack)
             {
                 _lastAttackTime = Time.time;
                 _animator.SetBool("IsAttacking", true);
                 _animator.SetBool("IsWalking", false);
-                Attack();
             }
-            else if (!isAttacking)
+            else if (!isAtDestination)
             {
                 _animator.SetBool("IsAttacking", false);
                 _animator.SetBool("IsWalking", true);
-                MoveTowards(_currentTarget.position);
             }
             else
             {
@@ -63,21 +63,28 @@ namespace _0_Scripts.Enemy
             }
         }
 
-
-        void MoveTowards(Vector3 targetPos)
+        public void OnStartMove()
         {
-            _agent.SetDestination(targetPos);
+            MoveTowards(_currentTarget);
         }
 
-        void Attack()
+        void MoveTowards(Transform transform)
         {
-            // 造成破坏逻辑（例如对建筑造成伤害）
+            if (transform == null) return;
+            _agent.SetDestination(transform.position);
+        }
+
+        public void OnAttackHit()
+        {
             DamageCurrentTarget();
+            SoundManager.Instance.PlaySound(attackAudioSource);
+            Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
         }
+
 
         private void DamageCurrentTarget()
         {
-            float damageRange = 1.5f; // 你希望伤害扩散的范围
+            float damageRange = 2f; // 你希望伤害扩散的范围
             float frontOffset = 0.5f; // 前方偏移量
 
             foreach (var slot in SlotManager.Instance.GetSlotsInRange(
@@ -89,20 +96,20 @@ namespace _0_Scripts.Enemy
             CubeUpdateManager.Instance.ProcessUpdates();
         }
 
-        private void OnTriggerEnter(Collider other)
-        {
-            if (other.gameObject.layer == LayerMask.NameToLayer("SlotCollider"))
-            {
-                _slotsInRange.Add(other.gameObject);
-            }
-        }
-
-        private void OnTriggerExit(Collider other)
-        {
-            if (other.gameObject.layer == LayerMask.NameToLayer("SlotCollider"))
-            {
-                _slotsInRange.Remove(other.gameObject);
-            }
-        }
+        // private void OnTriggerEnter(Collider other)
+        // {
+        //     if (other.gameObject.layer == LayerMask.NameToLayer("Building"))
+        //     {
+        //         _slotsInRange.Add(other.gameObject);
+        //     }
+        // }
+        //
+        // private void OnTriggerExit(Collider other)
+        // {
+        //     if (other.gameObject.layer == LayerMask.NameToLayer("Building"))
+        //     {
+        //         _slotsInRange.Remove(other.gameObject);
+        //     }
+        // }
     }
 }

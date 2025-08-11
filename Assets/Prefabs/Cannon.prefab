@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5038770182498675256}
   - component: {fileID: 1641873109755147761}
   - component: {fileID: 5510017577202798784}
-  - component: {fileID: -5955799346088078310}
+  - component: {fileID: -789084094789190999}
   m_Layer: 9
   m_Name: Cannon
   m_TagString: Untagged
@@ -108,7 +108,7 @@ CapsuleCollider:
   m_Height: 50
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &-5955799346088078310
+--- !u!114 &-789084094789190999
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -117,6 +117,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4520090759662988704}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c08f4734707bac14a9ee4394a939453f, type: 3}
+  m_Script: {fileID: 11500000, guid: be1d056a3eafc594d92e417e58630550, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  targetsInRange: []
+  cooldownTime: 1
+  turnSpeed: 5

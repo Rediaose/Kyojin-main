@@ -66,15 +66,15 @@ namespace _0_Scripts.WFC
             //对新增的花园模块进行处理
             foreach (var slot in currGardenSlots.Keys.Except(_gardenSlots.Keys))
             {
-                slot.SubQuadCube.SubQuad.population += currGardenSlots[slot];
+                slot.SubQuadCube.NeighborCubes[4].population += currGardenSlots[slot];
             }
 
             //对移除的花园模块进行处理
             foreach (var (slot, oldSize) in _gardenSlots.Except(currGardenSlots))
             {
-                slot.SubQuadCube.SubQuad.population -= oldSize;
+                slot.SubQuadCube.NeighborCubes[4].population -= oldSize;
                 if (currGardenSlots.TryGetValue(slot, out int newSize))
-                    slot.SubQuadCube.SubQuad.population += newSize;
+                    slot.SubQuadCube.NeighborCubes[4].population += newSize;
             }
 
             _gardenSlots = currGardenSlots;
@@ -87,9 +87,9 @@ namespace _0_Scripts.WFC
             ProductionManager.Instance.productionRate = 0;
             foreach (var roofTop in grid.RoofTops)
             {
-                var roofTopArea = _roofTopArea[roofTop.ALLPossibleModules[0].Mesh.name.Substring(0, 8)];
+                var roofTopArea = GetArea(roofTop);
                 ProductionManager.Instance.productionRate += (0.1f + 0.05f * roofTop.SubQuadCube.Y) *
-                    (Mathf.Sqrt(roofTop.SubQuadCube.SubQuad.population) *
+                    (Mathf.Sqrt(roofTop.SubQuadCube.population) *
                         0.5f + 1) * roofTopArea / 4 * 10;
             }
         }
@@ -124,6 +124,11 @@ namespace _0_Scripts.WFC
             }
 
             return result;
+        }
+
+        public int GetArea(Slot slot)
+        {
+            return _roofTopArea[slot.ALLPossibleModules[0].Mesh.name.Substring(0, 8)];
         }
     }
 }

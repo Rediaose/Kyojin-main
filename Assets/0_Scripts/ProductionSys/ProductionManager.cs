@@ -30,6 +30,12 @@ namespace _0_Scripts.ProductionSys
                 _productionTimer -= 1;
                 OnProductionValueChanged?.Invoke(productionValue, productionRate);
             }
+
+            if (Input.GetKeyDown(KeyCode.K))
+            {
+                productionValue *= 10;
+                OnProductionValueChanged?.Invoke(productionValue, productionRate);
+            }
         }
 
         public void Build(VertexY targetVertexY)

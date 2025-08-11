@@ -1,4 +1,6 @@
+using _0_Scripts.BillboardUI;
 using _0_Scripts.GridGen;
+using _0_Scripts.MapInitializeSys;
 using _0_Scripts.ProductionSys;
 using _0_Scripts.WFC;
 using UnityEngine;
@@ -21,6 +23,7 @@ namespace _0_Scripts.ColliderSys
         private RayHitType _hitType;
         [SerializeField] private LayerMask clickerLayerMask;
         [SerializeField] private float raycastRange = 100f;
+        private bool _subscribed; // 防重复订阅（保险）
 
         private VertexY _targetVertexY;
         private VertexY _preTargetVertexY;
@@ -30,15 +33,65 @@ namespace _0_Scripts.ColliderSys
         private void Awake()
         {
             _playerInputActions = new PlayerInputActions();
-            _playerInputActions.Build.Enable();
-            _playerInputActions.Build.Add.performed += Add;
-            _playerInputActions.Build.Delete.performed += Delete;
+        }
+
+        private void OnEnable()
+        {
+            // 订阅 + 开启
+            if (_playerInputActions == null) _playerInputActions = new PlayerInputActions();
+
+            var build = _playerInputActions.Build;
+            if (!_subscribed)
+            {
+                build.Add.performed += Add;
+                build.Delete.performed += Delete;
+                _subscribed = true;
+            }
+
+            build.Enable(); // 只启用你需要的 ActionMap
+            // 如果你还有别的 Map，用到再 Enable
+        }
+
+        private void OnDisable()
+        {
+            // 退订 + 关闭，避免跨场景遗留回调
+            if (_playerInputActions != null)
+            {
+                var build = _playerInputActions.Build;
+                if (_subscribed)
+                {
+                    build.Add.performed -= Add;
+                    build.Delete.performed -= Delete;
+                    _subscribed = false;
+                }
+
+                build.Disable();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            // 彻底释放生成类（它实现了 IDisposable）
+            _playerInputActions?.Dispose();
+            _playerInputActions = null;
         }
 
         private void Update()
         {
             FindTarget();
             UpdateCursor();
+            UpdateText();
+        }
+
+        private void UpdateText()
+        {
+            if (_targetVertexY == null) return;
+            var pos = _targetVertexY.WorldPosition;
+            string cost;
+            if (!_targetVertexY.CanActivate) cost = "∞";
+            else cost = _targetVertexY.Vertex.Price.ToString();
+            var affordable = Cursor.Instance.canCreate;
+            BuildCostOverlay.Instance.Show(pos, cost, affordable);
         }
 
         private void UpdateCursor()
@@ -122,7 +175,32 @@ namespace _0_Scripts.ColliderSys
             if (_targetVertexY == null || !_targetVertexY.CanActivate || _targetVertexY.IsActive ||
                 !Cursor.Instance.canCreate) return;
 
+            if (_targetVertexY.SubQuadCubes[0].State == CubeState.Wall)
+            {
+                foreach (var vertexY in _targetVertexY.Vertex.VertexYs)
+                {
+                    if (vertexY.Y != 0 && vertexY.Y < WallInitializeSystem.Instance.height && !vertexY.IsActive)
+                    {
+                        WaveFunctionCollapse.Instance.isDelete = false;
+                        SoundManager.Instance.PlayBuildSound();
+                        vertexY.IsActive = true;
+                        SlotColliderSystem.Instance.CreateSlotCollider(vertexY);
+                        foreach (var cube in vertexY.SubQuadCubes)
+                        {
+                            CubeUpdateManager.Instance.MarkForUpdate(cube);
+                        }
+                    }
+                }
+
+                ProductionManager.Instance.Build(_targetVertexY);
+
+                CubeUpdateManager.Instance.ProcessUpdates();
+
+                return;
+            }
+
             WaveFunctionCollapse.Instance.isDelete = false;
+            SoundManager.Instance.PlayBuildSound();
             ProductionManager.Instance.Build(_targetVertexY);
             _targetVertexY.FlipActive();
             SlotColliderSystem.Instance.CreateSlotCollider(_targetVertexY);
@@ -134,6 +212,7 @@ namespace _0_Scripts.ColliderSys
             if (_selectedVertexY != null && _selectedVertexY.IsActive)
             {
                 WaveFunctionCollapse.Instance.isDelete = true;
+                SoundManager.Instance.PlayDestroySound();
                 _selectedVertexY.FlipActive();
                 SlotColliderSystem.Instance.DestroyCollider(_selectedVertexY);
                 WaveFunctionCollapse.Instance.WFC();

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using _0_Scripts.BaseClass;
 using _0_Scripts.GridGen;
+using _0_Scripts.UI;
 using UnityEngine;
 
 namespace _0_Scripts.Modules
@@ -11,6 +13,12 @@ namespace _0_Scripts.Modules
         
         public void Register(Slot slot) => _slots.Add(slot);
         public void Unregister(Slot slot) => _slots.Remove(slot);
+
+        private void Update()
+        {
+            if(Time.timeSinceLevelLoad< 3f) return;
+            if(_slots.Count==0) GameOverUI.Instance.ShowGameOver(false);
+        }
 
         public Transform GetNearestBuilding(Vector3 pos)
         {

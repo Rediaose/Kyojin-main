@@ -30,7 +30,7 @@ namespace _0_Scripts.MapInitializeSys
             {
                 if (vertex.CurrPlanePosition.sqrMagnitude < centerRadius * centerRadius)
                 {
-                    for (int i = 1; i <= 3; i++)
+                    for (int i = 1; i <= 2; i++)
                     {
                         vertex.VertexYs[i].IsActive = true;
                         if (vertex.VertexYs[i].IsActive)
@@ -40,9 +40,12 @@ namespace _0_Scripts.MapInitializeSys
                             centerSubQuadCubes.Add(subQuadCube);
                         }
                     }
-
                     continue;
                 }
+
+                var wallRadius = WallInitializeSystem.Instance.radius;
+                if (vertex.CurrPlanePosition.sqrMagnitude > wallRadius * (wallRadius + 2))
+                    continue;
 
                 float noiseValue = Mathf.PerlinNoise(
                     vertex.CurrPlanePosition.x * noiseFreq + xOffset,

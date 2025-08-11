@@ -22,7 +22,7 @@ namespace _0_Scripts.Modules
         public GameObject attachedMinion;
         private string _baseName;
         public Material[] materials;
-        public int hp = 2;
+        public int hp = 3;
 
 
         private void Awake()
@@ -30,7 +30,7 @@ namespace _0_Scripts.Modules
             _module = new GameObject("Module", typeof(MeshFilter), typeof(MeshRenderer), typeof(MeshCollider));
             _module.transform.SetParent(transform);
             _module.transform.localPosition = Vector3.zero;
-            
+
             transform.SetParent(GridGenerator.Instance.transform);
         }
 
@@ -109,9 +109,14 @@ namespace _0_Scripts.Modules
             materials = module.materials;
             this._module.GetComponent<MeshCollider>().sharedMesh = this._module.GetComponent<MeshFilter>().mesh;
             this._module.layer = LayerMask.NameToLayer("ModuleCollider");
-            if (oldModuleName != module.ToString() || oldMaterials != module.materials)
+            
+            var newMaterials = this._module.GetComponent<MeshRenderer>().materials;
+
+            if (oldModuleName != module.ToString() || oldMaterials[0].name != newMaterials[0].name ||
+                oldMaterials.Length != newMaterials.Length)
             {
-                // Debug.Log($"{name}上原来的{oldModuleName}模块变成了{_module.name}模块");
+                // Debug.Log(
+                //     $"{name}上原来的{oldModuleName}模块变成了{_module.name}模块 ，原来的材质为{oldMaterials[0].name}，新的材质为{newMaterials[0].name}");
                 TryGenerateMinion();
             }
 
@@ -417,13 +422,14 @@ namespace _0_Scripts.Modules
             hp -= amount;
             if (hp <= 0)
             {
+                SoundManager.Instance.PlayDestroySound();
                 foreach (var vertexY in SubQuadCube.VertexYs)
                 {
                     if (!vertexY.IsActive) continue;
                     WaveFunctionCollapse.Instance.isDelete = true;
                     vertexY.IsActive = false;
                     SlotColliderSystem.Instance.DestroyCollider(vertexY);
-                    
+
                     foreach (var cube in vertexY.SubQuadCubes) // 假设有这个列表
                     {
                         CubeUpdateManager.Instance.MarkForUpdate(cube);
