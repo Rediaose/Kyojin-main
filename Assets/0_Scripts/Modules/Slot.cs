@@ -5,6 +5,7 @@ using _0_Scripts.ColliderSys;
 using _0_Scripts.GridGen;
 using _0_Scripts.Minion;
 using _0_Scripts.WFC;
+using Unity.Profiling;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -23,6 +24,8 @@ namespace _0_Scripts.Modules
         private string _baseName;
         public Material[] materials;
         public int hp = 3;
+
+        private static readonly ProfilerMarker GCMarker = new ProfilerMarker("MyGCAlloc");
 
 
         private void Awake()
@@ -55,6 +58,7 @@ namespace _0_Scripts.Modules
 
         public void ReSetPossibleModules(CubeState state = CubeState.NoneSpecific)
         {
+            if (WaveFunctionCollapse.Instance.InvolvedSlots.Contains(this)) return;
             GetAllPossibleModules(state);
 
             if (ALLPossibleModules.Count <= 0)
@@ -62,9 +66,14 @@ namespace _0_Scripts.Modules
                 throw new System.Exception(SubQuadCube.Bit + "Module重组时没有找到对应模块");
             }
 
-            realPossibleIndices = Enumerable.Range(0, ALLPossibleModules.Count).ToList();
+            using (GCMarker.Auto())
+            {
+                realPossibleIndices = Enumerable.Range(0, ALLPossibleModules.Count).ToList();
+                // Debug.Log($"{name}模块可能性重组为{ALLPossibleModules.Count}种");
+            }
 
             WaveFunctionCollapse.Instance.resetSlots.Enqueue(this);
+            WaveFunctionCollapse.Instance.InvolvedSlots.Add(this);
 
             name = Convert.ToString(SubQuadCube.Bit, 2).PadLeft(8, '0') + "_" + _baseName;
         }
@@ -109,7 +118,7 @@ namespace _0_Scripts.Modules
             materials = module.materials;
             this._module.GetComponent<MeshCollider>().sharedMesh = this._module.GetComponent<MeshFilter>().mesh;
             this._module.layer = LayerMask.NameToLayer("ModuleCollider");
-            
+
             var newMaterials = this._module.GetComponent<MeshRenderer>().materials;
 
             if (oldModuleName != module.ToString() || oldMaterials[0].name != newMaterials[0].name ||

@@ -1635,11 +1635,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 26af671caa24b5b4b99f5841de3d49cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fogMaterial: {fileID: 2100000, guid: fe49bfc36428ffe409d4fc7f8ace7dc3, type: 2}
-  center: {x: 0, y: 0, z: 0}
-  radius: 35
-  softness: 3
-  fogColor: {r: 0, g: 0, b: 0, a: 0.85}
 --- !u!1 &1276329866
 GameObject:
   m_ObjectHideFlags: 0
@@ -1692,7 +1687,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1277619417
 Transform:
   m_ObjectHideFlags: 0

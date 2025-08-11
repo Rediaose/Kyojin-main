@@ -13,7 +13,7 @@ namespace _0_Scripts.WFC
     public class WaveFunctionCollapse : SingletonMono<WaveFunctionCollapse>
     {
         public Queue<Slot> resetSlots = new();
-        private HashSet<Slot> InvolvedSlots = new();
+        public HashSet<Slot> InvolvedSlots = new();
         public bool isDelete = false;
         private static readonly ProfilerMarker ResetMarker = new ProfilerMarker("Reset");
         private static readonly ProfilerMarker CollapseAndPropagateMarker = new ProfilerMarker("CollapseAndPropagate");
@@ -35,19 +35,19 @@ namespace _0_Scripts.WFC
         {
             using (ResetMarker.Auto())
             {
-                InvolvedSlots = resetSlots.ToHashSet();
+                // InvolvedSlots = resetSlots.ToHashSet();
                 while (resetSlots.Count > 0)
                 {
                     Slot slot = resetSlots.Dequeue();
-                    InvolvedSlots.Add(slot);
+                    // InvolvedSlots.Add(slot);
 
                     var neighborCubes = slot.SubQuadCube.NeighborCubes;
                     for (int i = 0; i < 6; i++)
                     {
+                        if (neighborCubes[i] == null || !neighborCubes[i].IsActive()) continue;
                         if (!slot.IsRealNeighbor(i)) continue;
                         var neighborCube = neighborCubes[i];
-                        if (neighborCube != null && neighborCube.IsActive() && !InvolvedSlots.Contains(neighborCube.Slot) &&
-                            neighborCube.State != CubeState.Wall)
+                        if (!InvolvedSlots.Contains(neighborCube.Slot) && neighborCube.State != CubeState.Wall)
                         {
                             neighborCube.Slot.ReSetPossibleModules();
                         }
@@ -166,6 +166,8 @@ namespace _0_Scripts.WFC
                 {
                     slot.UpdateModule(slot.ALLPossibleModules[slot.realPossibleIndices[0]]);
                 }
+
+                Debug.Log(InvolvedSlots.Count);
                 InvolvedSlots.Clear();
                 PostWFCSystem.Instance.PostProcess();
             }
